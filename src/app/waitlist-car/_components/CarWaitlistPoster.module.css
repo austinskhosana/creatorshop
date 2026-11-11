@@ -1,0 +1,150 @@
+.flipButton {
+  perspective: 500px;
+  perspective-origin: center;
+  transform: scale(1);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.modalBackdrop {
+  opacity: 0;
+  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.modalBackdropOpen {
+  opacity: 1;
+  transition-duration: 220ms;
+}
+
+.modalPanel {
+  opacity: 0;
+  transform: scale(0.96) translateY(6px);
+  transform-origin: center;
+  box-shadow:
+    0 28px 80px -28px rgb(0 0 0 / 38%),
+    inset 0 1px 0 rgb(255 255 255 / 85%);
+  transition:
+    opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.modalPanelOpen {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition-duration: 220ms;
+}
+
+.creditsAnchor {
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.creditsPanel {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition:
+    opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.creditsPanelOpen {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition-duration: 180ms;
+}
+
+.flipButton:active {
+  transform: scale(0.97);
+}
+
+.labelViewport {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: inherit;
+}
+
+.labelStack {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.labelPrimary,
+.labelSecondary {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.labelPrimary {
+  transform: translateY(0) rotateX(0deg);
+  transform-origin: center bottom;
+}
+
+.labelSecondary {
+  transform: translateY(100%) rotateX(-70deg) translateZ(8px);
+  transform-origin: center top;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flipButton:hover .labelPrimary,
+  .flipButton:hover .labelSecondary {
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .flipButton:hover .labelPrimary {
+    transform: translateY(-100%) rotateX(70deg) translateZ(8px);
+  }
+
+  .flipButton:hover .labelSecondary {
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalPanel,
+  .modalPanelOpen {
+    transform: none;
+  }
+
+  .modalBackdrop,
+  .modalPanel,
+  .creditsPanel {
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+
+  .creditsPanel,
+  .creditsPanelOpen {
+    transform: none;
+  }
+
+  .labelPrimary,
+  .labelSecondary {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+
+  .labelPrimary {
+    opacity: 1;
+  }
+
+  .labelSecondary {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .flipButton:hover .labelPrimary,
+  .flipButton:hover .labelSecondary {
+    transform: none;
+    opacity: 1;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+
+  .flipButton:hover .labelPrimary {
+    opacity: 0;
+  }
+}

@@ -9,15 +9,18 @@ function ChromeSymbol({
   modelUrl,
   spinWithScroll,
   spinSpeed,
+  baseRotation,
   onReady,
 }: {
   modelUrl: string;
   spinWithScroll: boolean;
   spinSpeed: number;
+  baseRotation: [number, number, number];
   onReady?: () => void;
 }) {
   const { scene } = useGLTF(modelUrl);
   const groupRef = useRef<THREE.Group>(null);
+  const spinRef = useRef(baseRotation[1]);
 
   // Suspense only resolves this far once the model has actually decoded —
   // tell the (non-suspended) parent so it can swap its loading placeholder
@@ -60,10 +63,12 @@ function ChromeSymbol({
 
     if (spinWithScroll) {
       const scrollTarget = window.scrollY * 0.003;
-      groupRef.current.rotation.y += (scrollTarget - groupRef.current.rotation.y) * 0.1;
+      spinRef.current += (scrollTarget - spinRef.current) * 0.1;
     } else {
-      groupRef.current.rotation.y += delta * spinSpeed;
+      spinRef.current += delta * spinSpeed;
     }
+
+    groupRef.current.rotation.set(baseRotation[0], spinRef.current, baseRotation[2]);
   });
 
   return (
@@ -77,6 +82,7 @@ interface Logo3DCanvasProps {
   modelUrl: string;
   spinWithScroll: boolean;
   spinSpeed: number;
+  baseRotation: [number, number, number];
   accentColor: string;
   onReady?: () => void;
 }
@@ -85,7 +91,7 @@ interface Logo3DCanvasProps {
 // bundle (large) is only fetched once this is dynamically imported, instead of
 // being part of the main page chunk regardless of whether a Logo3D ever scrolls
 // into view.
-export default function Logo3DCanvas({ modelUrl, spinWithScroll, spinSpeed, accentColor, onReady }: Logo3DCanvasProps) {
+export default function Logo3DCanvas({ modelUrl, spinWithScroll, spinSpeed, baseRotation, accentColor, onReady }: Logo3DCanvasProps) {
   return (
     <Canvas camera={{ position: [0, 0, 4], fov: 35 }} gl={{ alpha: true, preserveDrawingBuffer: true }}>
       <ambientLight intensity={1.6} />
@@ -94,7 +100,13 @@ export default function Logo3DCanvas({ modelUrl, spinWithScroll, spinSpeed, acce
       <directionalLight position={[0, -3, 5]} intensity={1.2} color="#ffffff" />
       <pointLight position={[0, -3, 4]} intensity={1.2} color={accentColor} />
       <Suspense fallback={null}>
-        <ChromeSymbol modelUrl={modelUrl} spinWithScroll={spinWithScroll} spinSpeed={spinSpeed} onReady={onReady} />
+        <ChromeSymbol
+          modelUrl={modelUrl}
+          spinWithScroll={spinWithScroll}
+          spinSpeed={spinSpeed}
+          baseRotation={baseRotation}
+          onReady={onReady}
+        />
         <Environment resolution={256}>
           <Lightformer form="rect" intensity={4} color="#ffffff" position={[0, 2, 3]} scale={[5, 5, 1]} />
           <Lightformer form="rect" intensity={3} color={accentColor} position={[-3, -1, 2]} scale={[4, 4, 1]} />

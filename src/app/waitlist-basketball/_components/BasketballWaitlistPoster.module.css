@@ -1,0 +1,344 @@
+.poster {
+  --font-blackletter: "Creatorshop Blackletter";
+}
+
+@font-face {
+  font-family: "Creatorshop Blackletter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/unifraktur-maguntia.woff2") format("woff2");
+}
+
+.poster {
+  --ink: #11110f;
+  --paper: #f7f7f3;
+  --lime: #a3ff38;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Satoshi", sans-serif;
+}
+
+.poster::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(rgb(17 17 15 / 5%) 0.55px, transparent 0.55px);
+  background-size: 4px 4px;
+  content: "";
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.header {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: min(100%, 1600px);
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(22px, 3.4vw, 56px);
+  transform: translateX(-50%);
+}
+
+.logotype {
+  color: var(--ink);
+  font-family: var(--font-blackletter), serif;
+  font-size: clamp(1.8rem, 2.4vw, 2.45rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.cta {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 0.82rem/1 "Satoshi", sans-serif;
+  letter-spacing: -0.012em;
+  padding: 0 1.35rem;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  padding: 1px clamp(20px, 4vw, 64px);
+  text-align: center;
+}
+
+.headline {
+  position: absolute;
+  z-index: 1;
+  top: clamp(420px, 64svh, 740px);
+  left: 50%;
+  width: min(93vw, 1420px);
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-blackletter), serif;
+  font-size: clamp(3.25rem, 6vw, 6.4rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.78;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+
+.headline span {
+  display: block;
+}
+
+.ballComposition {
+  position: absolute;
+  z-index: 2;
+  top: clamp(250px, 40svh, 470px);
+  left: 50%;
+  width: min(20vw, 380px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.ballStage {
+  position: absolute;
+  inset: 0;
+  animation: enter 900ms 120ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  filter: drop-shadow(0 28px 23px rgb(45 20 7 / 15%));
+}
+
+.ballPlaceholder {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background: #d45a18;
+  filter: blur(2px);
+}
+
+.ballShadow {
+  position: absolute;
+  right: 17%;
+  bottom: -1%;
+  left: 17%;
+  height: 9%;
+  border-radius: 50%;
+  background: rgb(23 12 4 / 16%);
+  filter: blur(17px);
+  transform: scaleX(0.88);
+}
+
+.supportingCopy {
+  position: absolute;
+  z-index: 5;
+  right: clamp(22px, 3.5vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+  bottom: max(34px, env(safe-area-inset-bottom));
+  left: clamp(22px, 3.5vw, 56px);
+  color: var(--ink);
+  font-family: var(--font-blackletter), serif;
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.supportingCopy span:first-child {
+  text-align: left;
+}
+
+.supportingCopy span:last-child {
+  text-align: right;
+}
+
+.dialog {
+  width: min(470px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgb(17 17 15 / 12%);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 30px 100px rgb(0 0 0 / 24%);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.23, 1, 0.32, 1), overlay 220ms allow-discrete, display 220ms allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.dialog::backdrop {
+  background: rgb(17 17 15 / 42%);
+  backdrop-filter: blur(3px);
+}
+
+.dialogInner {
+  position: relative;
+  padding: 34px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 38px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.25rem;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.closeButton:hover {
+  background: #e5e5e5;
+  color: var(--ink);
+}
+
+.dialogTitle {
+  margin: 0;
+  font-family: var(--font-blackletter), serif;
+  font-size: clamp(2.6rem, 7vw, 3.6rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+  white-space: nowrap;
+}
+
+.dialogCopy {
+  max-width: 350px;
+  margin: 16px 0 0;
+  color: rgb(17 17 15 / 60%);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.formShell {
+  margin-top: 26px;
+}
+
+.formShell :global(button[type="submit"]) {
+  background: var(--ink) !important;
+  color: #fff !important;
+}
+
+.cta:focus-visible,
+.logotype:focus-visible,
+.closeButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.93) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: #94f62c;
+    transform: translateY(-1px);
+  }
+
+  .logotype:hover {
+    opacity: 0.68;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    padding-top: 21px;
+  }
+
+  .logotype {
+    font-size: 1.75rem;
+  }
+
+  .cta {
+    min-height: 41px;
+    padding-inline: 1.05rem;
+    font-size: 0.76rem;
+  }
+
+  .headline {
+    top: 56svh;
+    width: calc(100vw - 34px);
+    font-size: clamp(3rem, 13.2vw, 4.8rem);
+    line-height: 0.8;
+  }
+
+  .headline span:first-child {
+    margin-bottom: 0.08em;
+  }
+
+  .ballComposition {
+    top: 37svh;
+    width: min(45vw, 190px);
+  }
+
+  .supportingCopy {
+    bottom: max(47px, env(safe-area-inset-bottom));
+    right: 20px;
+    left: 20px;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+
+  .dialogInner {
+    padding: 28px 22px;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 761px) {
+  .headline {
+    top: 56svh;
+    font-size: clamp(3.1rem, 5.6vw, 5.8rem);
+  }
+
+  .ballComposition {
+    top: 37svh;
+    width: min(18vw, 250px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ballStage {
+    animation: none;
+  }
+
+  .cta,
+  .dialog {
+    transition-duration: 0.01ms;
+  }
+}

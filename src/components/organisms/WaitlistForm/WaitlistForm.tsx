@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CheckCircleIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Button from "@/components/atoms/Button/Button";
 import Input from "@/components/atoms/Input/Input";
@@ -33,6 +33,10 @@ type WaitlistFormProps = {
   audience: WaitlistAudience;
   compact?: boolean;
   showIntro?: boolean;
+  showRequiredIndicators?: boolean;
+  submitLabel?: string;
+  submitContent?: ReactNode;
+  submitButtonClassName?: string;
 };
 
 const INITIAL_FORM: WaitlistFormState = {
@@ -82,7 +86,15 @@ function WaitlistSuccess({ audience }: { audience: WaitlistAudience }) {
   );
 }
 
-export default function WaitlistForm({ audience, compact = false, showIntro = true }: WaitlistFormProps) {
+export default function WaitlistForm({
+  audience,
+  compact = false,
+  showIntro = true,
+  showRequiredIndicators = true,
+  submitLabel,
+  submitContent,
+  submitButtonClassName,
+}: WaitlistFormProps) {
   const pathname = usePathname();
   const [form, setForm] = useState<WaitlistFormState>(INITIAL_FORM);
   const [socialHandles, setSocialHandles] = useState<SocialHandle[]>([
@@ -202,10 +214,11 @@ export default function WaitlistForm({ audience, compact = false, showIntro = tr
       <div className={cn("space-y-4", showIntro && (audience === "creator" ? "mt-8" : "mt-5"))}>
         {audience === "creator" ? (
           <>
-            <Input label="Your name" autoComplete="name" value={form.name} onChange={(event) => set("name")(event.target.value)} error={errors.name} required />
+            <Input label="Your name" autoComplete="name" value={form.name} onChange={(event) => set("name")(event.target.value)} error={errors.name} required showRequiredIndicator={showRequiredIndicators} />
             <div className="space-y-2.5">
               <span className="text-sm font-medium text-neutral-800">
-                Social handles<span aria-hidden="true" className="ml-0.5 text-red-500">*</span>
+                Social handles
+                {showRequiredIndicators ? <span aria-hidden="true" className="ml-0.5 text-red-500">*</span> : null}
               </span>
               {socialHandles.map((item, index) => (
                 <div key={item.id} className="grid grid-cols-[minmax(150px,0.65fr)_minmax(0,1fr)] items-start gap-2">
@@ -254,19 +267,19 @@ export default function WaitlistForm({ audience, compact = false, showIntro = tr
           </>
         ) : (
           <>
-            <Input label="Company name" autoComplete="organization" value={form.companyName} onChange={(event) => set("companyName")(event.target.value)} error={errors.companyName} required />
-            <Input label="Website" inputMode="url" autoComplete="url" placeholder="yourproduct.com" value={form.website} onChange={(event) => set("website")(event.target.value)} error={errors.website} required />
+            <Input label="Company name" autoComplete="organization" value={form.companyName} onChange={(event) => set("companyName")(event.target.value)} error={errors.companyName} required showRequiredIndicator={showRequiredIndicators} />
+            <Input label="Website" inputMode="url" autoComplete="url" placeholder="yourproduct.com" value={form.website} onChange={(event) => set("website")(event.target.value)} error={errors.website} required showRequiredIndicator={showRequiredIndicators} />
             <Input label="Your name" autoComplete="name" value={form.name} onChange={(event) => set("name")(event.target.value)} error={errors.name} />
           </>
         )}
 
-        <Input label={audience === "brand" ? "Work email" : "Email"} type="email" autoComplete="email" value={form.email} onChange={(event) => set("email")(event.target.value)} error={errors.email} required />
+        <Input label={audience === "brand" ? "Work email" : "Email"} type="email" autoComplete="email" value={form.email} onChange={(event) => set("email")(event.target.value)} error={errors.email} required showRequiredIndicator={showRequiredIndicators} />
       </div>
 
       {message ? <p className="mt-4 text-sm leading-6 text-red-500">{message}</p> : null}
 
-      <Button type="submit" variant="dark" size="lg" fullWidth loading={loading} className="mt-5" style={{ borderRadius: 12, boxShadow: "none" }}>
-        {COPY[audience].button}
+      <Button type="submit" variant="dark" size="lg" fullWidth loading={loading} className={cn("mt-5", submitButtonClassName)} style={{ borderRadius: 12, boxShadow: "none" }}>
+        {submitContent ?? submitLabel ?? COPY[audience].button}
       </Button>
     </form>
   );

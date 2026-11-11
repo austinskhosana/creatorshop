@@ -1,0 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=Honk:SHLN@0..100&family=Space+Mono:wght@400;700&display=swap");
+
+@font-face { font-family: "Beast"; src: url("/beast-regular.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 400; }
+
+.page { --paper: #f5f1e9; --acid: #f5ff00; position: relative; min-height: 100svh; overflow: hidden; background: #050505; color: var(--paper); font-family: "Space Mono", monospace; }
+.page::after { position: fixed; inset: 0; z-index: 1; background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 4%) 0, rgb(255 255 255 / 4%) 1px, transparent 1px, transparent 5px), radial-gradient(ellipse at center, transparent 54%, rgb(0 0 0 / 38%) 100%); content: ""; pointer-events: none; }
+.page::before { position: fixed; inset: 12px; z-index: 4; border: 10px solid #0b0b0b; border-radius: 68px / 44px; box-shadow: 0 0 0 100vmax #050505, inset 0 0 0 2px #262626, inset 0 0 0 7px #000; content: ""; pointer-events: none; }
+.trail { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: .82; image-rendering: pixelated; }
+.header { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 72px clamp(20px, 4vw, 64px) 28px; pointer-events: none; }
+.logo { color: var(--paper); font-family: Honk, sans-serif; font-size: clamp(2.2rem, 4vw, 4rem); line-height: .8; letter-spacing: -.06em; transform: rotate(-3deg); }
+.cta { position: fixed; top: 58px; right: clamp(20px, 4vw, 64px); z-index: 10; isolation: isolate; display: inline-flex; width: clamp(210px, 19vw, 300px); aspect-ratio: 2048 / 716; align-items: center; justify-content: center; gap: .65rem; border: 0; padding: 0 1.5rem .12rem; background: url("/arcade-waitlist-button.png") center / 100% 100% no-repeat; color: #050505; font-family: "Space Mono", monospace; font-size: clamp(.62rem, 1vw, .82rem); font-weight: 700; letter-spacing: .02em; line-height: 1; text-transform: uppercase; white-space: nowrap; cursor: pointer; image-rendering: pixelated; pointer-events: auto; touch-action: manipulation; }
+.ctaLabel, .ctaArrow { font-family: "Space Mono", monospace; line-height: 1; pointer-events: none; }
+.ctaArrow { font-size: .9em; }
+.cta:active { transform: translateY(2px) scale(.99); }
+.cta:focus-visible { outline: 3px solid #ffffff; outline-offset: 5px; }
+.hero { position: relative; z-index: 2; display: grid; min-height: 100svh; place-items: center; padding: 120px 24px 64px; }
+.copy { position: relative; width: min(100%, 1050px); text-align: center; }
+.coinWrap { position: relative; z-index: 1; width: fit-content; margin: 0 auto 1.7rem; }
+.coin { display: block; width: clamp(70px, 9vw, 140px); height: auto; image-rendering: pixelated; }
+.kicker { margin: 0 0 2.6rem; color: var(--acid); font-size: .67rem; letter-spacing: .2em; }
+.headline { margin: 0; font-family: Honk, sans-serif; font-size: clamp(2.4rem, 8vw, 8rem); font-weight: 400; line-height: .86; letter-spacing: -.075em; text-wrap: balance; }
+.headline span { display: block; white-space: nowrap; }
+.fireLine { color: var(--acid); text-shadow: 0 0 24px rgb(245 255 0 / 26%); }
+.bodyCopy { margin: 3.1rem 0 0; color: #ffffff; font-family: "Beast", monospace; font-size: clamp(1rem, 1.45vw, 1.3rem); line-height: 1.65; animation: insertCoinFlash 1.2s steps(1, end) infinite; }
+.bodyCopy strong { color: #ffffff; font-weight: 400; }
+@keyframes insertCoinFlash { 0%, 12% { opacity: 1; } 13%, 28% { opacity: .14; } 29%, 48% { opacity: 1; } 49%, 63% { opacity: .14; } 64%, 100% { opacity: 1; } }
+.dialogBackdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 84%); }
+.dialog { width: min(500px, calc(100vw - 32px)); max-height: calc(100svh - 32px); overflow: auto; border: 1px solid #050505; border-radius: 24px; background: var(--paper); color: #050505; }
+.dialogInner { position: relative; padding: 36px 32px 30px; }
+.close { position: absolute; top: 18px; right: 18px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: #050505; font-size: 1.4rem; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.close:hover { background: #e5e5e5; color: #050505; }
+.dialog h2 { margin: 0; max-width: 330px; font-family: Honk, sans-serif; font-size: clamp(3rem, 10vw, 4.4rem); font-weight: 400; line-height: .86; }
+.dialog p { margin: 18px 0 0; font-size: .82rem; line-height: 1.5; }
+.formShell { margin-top: 24px; border-top: 0 !important; padding-top: 0; }
+.formShell :global(input), .formShell :global(button[role="combobox"]) { border-color: #050505 !important; background: var(--paper) !important; color: #050505 !important; }
+.formShell :global(label), .formShell :global(.text-neutral-800), .formShell :global(button[type="button"]) { color: #050505 !important; }
+.formShell :global(button[type="submit"]) { background: #050505 !important; color: var(--paper) !important; }
+@media (max-width: 640px) { .page::before { inset: 7px; border-width: 6px; border-radius: 39px / 25px; box-shadow: 0 0 0 100vmax #050505, inset 0 0 0 2px #262626, inset 0 0 0 5px #000; } .header { align-items: flex-start; justify-content: center; padding-top: 48px; } .cta { position: relative; top: auto; right: auto; width: 206px; margin: 3.5rem auto 0; padding: 0 1rem .1rem; font-size: .58rem; } .logo { position: absolute; top: 48px; left: 50%; width: max-content; max-width: none; font-size: 2.45rem; text-align: center; transform: translateX(-50%) rotate(-3deg); } .kicker { margin-bottom: 2rem; } .hero { padding-top: 145px; } .coinWrap { margin-bottom: 1.25rem; } .coin { width: 78px; } }
+@media (prefers-reduced-motion: reduce) { .trail { opacity: .55; } .bodyCopy { animation: none; } .cta { transition: none; } }

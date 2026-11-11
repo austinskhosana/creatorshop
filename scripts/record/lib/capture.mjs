@@ -88,10 +88,17 @@ export async function createFrameClock(page, framesDir, { fps = 60, quality = 95
     for (let i = 0; i < n; i++) await tick();
   }
 
+  async function advance(ms) {
+    const dt = Math.round(ms);
+    await page.clock.runFor(dt);
+    await page.evaluate((d) => window.__recStep?.(d), dt);
+  }
+
   return {
     fps,
     tick,
     wait,
+    advance,
     get frames() {
       return frame;
     },

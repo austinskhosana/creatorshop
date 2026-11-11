@@ -8,6 +8,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   iconLeft?: ReactNode;
   iconRight?: ReactNode;
+  showRequiredIndicator?: boolean;
 }
 
 export default function Input({
@@ -17,6 +18,7 @@ export default function Input({
   error,
   iconLeft,
   iconRight,
+  showRequiredIndicator = true,
   className,
   id: externalId,
   ...props
@@ -33,7 +35,7 @@ export default function Input({
           {labelIcon ? <span aria-hidden="true" className="text-neutral-400">{labelIcon}</span> : null}
           <span>
             {label}
-            {props.required && (
+            {props.required && showRequiredIndicator && (
               <span aria-hidden="true" className="ml-0.5 text-red-500">
                 *
               </span>

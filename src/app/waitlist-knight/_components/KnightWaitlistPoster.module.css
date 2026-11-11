@@ -1,0 +1,303 @@
+.poster {
+  --ink: #101010;
+  --lime: #a3ff38;
+  position: relative;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: #ffffff;
+  color: var(--ink);
+  color-scheme: light;
+  font-family: 'Satoshi', sans-serif;
+}
+
+.header {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: min(100%, 1600px);
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 56px;
+  transform: translateX(-50%);
+}
+
+.brandLogo {
+  display: block;
+  width: clamp(118px, 13vw, 142px);
+  height: auto;
+}
+
+.cta {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  box-shadow: none;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: 'Satoshi', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 0.7rem 1.4rem;
+}
+
+.cta:focus-visible,
+.closeButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hero {
+  display: grid;
+  min-height: 100svh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 100px 24px 44px;
+  text-align: center;
+}
+
+.composition {
+  display: flex;
+  width: min(100%, 1180px);
+  flex-direction: column;
+  align-items: center;
+}
+
+.illustrationFrame {
+  position: relative;
+  width: clamp(275px, 29vw, 405px);
+  aspect-ratio: 1127 / 1396;
+}
+
+.illustration {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.copy {
+  margin-top: clamp(30px, 4svh, 48px);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: clamp(18px, 1.8vw, 26px);
+  max-width: 1120px;
+  margin: 0 auto;
+  transform: none;
+  color: var(--ink);
+  font-family: var(--font-ballet), cursive;
+  font-size: clamp(3.45rem, 5.6vw, 6.2rem);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+.headline span {
+  display: block;
+}
+
+.supportingCopy {
+  max-width: 540px;
+  margin: 32px auto 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.dialog {
+  width: min(490px, calc(100vw - 32px));
+  max-height: min(780px, calc(100svh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: 'Satoshi', sans-serif;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+}
+
+.dialogInner {
+  position: relative;
+  padding: 32px 32px 32px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.dialogTitle {
+  max-width: 350px;
+  margin: 0;
+  padding-right: 48px;
+  color: var(--ink);
+  font-family: var(--font-ballet), cursive;
+  font-size: 3.25rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.83;
+}
+
+.dialogCopy {
+  max-width: 370px;
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.formShell {
+  margin-top: 26px;
+  border-top: 0 !important;
+  padding-top: 0;
+}
+
+.formShell :global(input),
+.formShell :global(button[role="combobox"]) {
+  border-color: rgb(16 16 16 / 16%) !important;
+  background: #ffffff !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+.formShell :global(input::placeholder) {
+  color: rgb(16 16 16 / 48%) !important;
+}
+
+.formShell :global(label),
+.formShell :global(.text-neutral-800),
+.formShell :global(button[type="button"]) {
+  color: var(--ink) !important;
+}
+
+.formShell :global(button[type="submit"]) {
+  min-height: 52px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--lime) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .closeButton:hover {
+    background: #e5e5e5;
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 767px) {
+  .header {
+    min-height: 72px;
+    padding: 18px 20px;
+  }
+
+  .cta {
+    min-height: 42px;
+    padding: 0.62rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  .hero {
+    padding: 88px 16px 34px;
+  }
+
+  .illustrationFrame {
+    width: clamp(235px, 70vw, 310px);
+  }
+
+  .copy {
+    margin-top: clamp(26px, 4svh, 38px);
+  }
+
+  .headline {
+    max-width: 640px;
+    font-size: clamp(2.8rem, 13vw, 4.35rem);
+    line-height: 0.84;
+  }
+
+  .supportingCopy {
+    max-width: 330px;
+    margin-top: 22px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100svh - 20px);
+    border-radius: 20px;
+  }
+
+  .dialogInner {
+    padding: 26px 20px 26px;
+  }
+
+  .closeButton {
+    top: 18px;
+    right: 18px;
+  }
+
+  .dialogTitle {
+    font-size: 2.8rem;
+  }
+}
+
+@media (max-height: 740px) {
+  .hero {
+    padding-top: 84px;
+    padding-bottom: 28px;
+  }
+
+  .illustrationFrame {
+    width: clamp(205px, 29svh, 275px);
+  }
+
+  .copy {
+    margin-top: 24px;
+  }
+
+  .headline {
+    font-size: clamp(2.7rem, 8svh, 4.6rem);
+    line-height: 0.8;
+  }
+
+  .supportingCopy {
+    margin-top: 14px;
+  }
+}

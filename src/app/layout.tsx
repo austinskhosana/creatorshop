@@ -7,7 +7,7 @@ import {
   GeistPixelLine,
 } from "geist/font/pixel";
 import { GeistMono } from "geist/font/mono";
-import { Caveat, Permanent_Marker, Space_Mono } from "next/font/google";
+import { Ballet, Caveat, Permanent_Marker, Space_Mono } from "next/font/google";
 import { Toaster } from "@/components/molecules/Toast";
 import "./globals.css";
 
@@ -29,6 +29,12 @@ const spaceMono = Space_Mono({
   variable: "--font-space-mono",
 });
 
+const ballet = Ballet({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-ballet",
+});
+
 export const metadata: Metadata = {
   title: "Creatorshop",
   description: "Building Creatorshop's design system, one component at a time.",
@@ -44,6 +50,7 @@ const fontVariables = [
   permanentMarker.variable,
   spaceMono.variable,
   caveat.variable,
+  ballet.variable,
 ].join(" ");
 
 export default function RootLayout({

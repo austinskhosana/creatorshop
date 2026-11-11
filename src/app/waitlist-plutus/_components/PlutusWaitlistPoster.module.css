@@ -1,0 +1,405 @@
+.poster {
+  --ink: #101010;
+  --lime: #a3ff38;
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--ink);
+  color-scheme: light;
+  font-family: "Satoshi", sans-serif;
+}
+
+.poster::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 31% 18% at 9% 27%, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 28% 17% at 91% 26%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 25% 15% at 5% 78%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 27% 16% at 96% 77%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #c9e9ff 0%, #d9efff 36%, #d8effe 70%, #eff9ff 90%, #ffffff 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.header {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: min(100%, 1600px);
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 56px;
+  transform: translateX(-50%);
+}
+
+.brandLogo {
+  display: block;
+  width: clamp(118px, 13vw, 142px);
+  height: auto;
+}
+
+.cta {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 0.875rem/1 "Satoshi", sans-serif;
+  letter-spacing: -0.01em;
+  padding: 0.7rem 1.4rem;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.cta:focus-visible,
+.closeButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 100svh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 100px 24px 42px;
+  text-align: center;
+}
+
+.composition {
+  position: relative;
+  display: flex;
+  width: min(100%, 1180px);
+  flex-direction: column;
+  align-items: center;
+  translate: 0 -1.5svh;
+}
+
+.introHeadline {
+  position: relative;
+  z-index: 3;
+  width: min(92vw, 1110px);
+  height: clamp(150px, 19vw, 235px);
+  margin-bottom: clamp(-10px, -1vw, -4px);
+}
+
+.illustrationFrame {
+  position: relative;
+  z-index: 2;
+  width: clamp(280px, 27vw, 390px);
+  aspect-ratio: 1199 / 1312;
+  margin-top: clamp(-58px, -4vw, -30px);
+  animation: characterReveal 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.illustration {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: clamp(-138px, -9vw, -76px);
+  animation: copyReveal 720ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.headline {
+  position: relative;
+  display: block;
+  width: min(92vw, 1110px);
+  height: clamp(150px, 19vw, 235px);
+  max-width: 1110px;
+  margin: 0 auto;
+}
+
+.cloudHeadline {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 14px 26px rgb(68 126 159 / 14%));
+}
+
+.cloudHeadline canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cloudFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-family: Verdana, sans-serif;
+  font-size: clamp(3.2rem, 8vw, 7.8rem);
+  font-weight: 900;
+  letter-spacing: -0.075em;
+  line-height: 0.82;
+  opacity: 1;
+  text-align: center;
+  text-wrap: balance;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cloudHeadline[data-cloud-ready="true"] .cloudFallback {
+  opacity: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dialog {
+  width: min(490px, calc(100vw - 32px));
+  max-height: min(780px, calc(100svh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: "Satoshi", sans-serif;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+}
+
+.dialogInner {
+  position: relative;
+  padding: 32px;
+  padding-bottom: 32px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.dialogTitle {
+  max-width: none;
+  margin: 0;
+  padding-right: 0;
+  color: var(--ink);
+  font-family: var(--font-jacquard), serif;
+  font-size: clamp(2.8rem, 5vw, 3.35rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.dialogCopy {
+  max-width: 370px;
+  margin: 18px 0 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.formShell {
+  margin-top: 26px;
+  border-top: 0 !important;
+  padding-top: 0;
+}
+
+.formShell :global(input),
+.formShell :global(button[role="combobox"]) {
+  border-color: #e5e5e5 !important;
+  background: #ffffff !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+.formShell :global(input::placeholder) {
+  color: rgb(16 16 16 / 48%) !important;
+}
+
+.formShell :global(label),
+.formShell :global(.text-neutral-800),
+.formShell :global(button[type="button"]) {
+  color: var(--ink) !important;
+}
+
+.formShell :global(button[type="submit"]) {
+  min-height: 52px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--lime) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+
+@keyframes characterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes copyReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: #91f523;
+  }
+
+  .closeButton:hover {
+    background: #e5e5e5;
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 767px) {
+  .header {
+    min-height: 72px;
+    padding: 18px 20px;
+  }
+
+  .cta {
+    min-height: 42px;
+    padding: 0.62rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  .hero {
+    padding: 88px 16px 32px;
+  }
+
+  .illustrationFrame {
+    width: clamp(230px, 68vw, 305px);
+    margin-top: -28px;
+  }
+
+  .copy {
+    margin-top: -78px;
+  }
+
+  .introHeadline {
+    width: min(94vw, 650px);
+    height: clamp(190px, 48vw, 250px);
+  }
+
+  .headline {
+    width: min(94vw, 650px);
+    height: clamp(190px, 48vw, 250px);
+  }
+
+
+  .dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100svh - 20px);
+    border-radius: 20px;
+  }
+
+  .dialogInner {
+    padding: 26px 20px;
+    padding-bottom: 26px;
+  }
+
+  .closeButton {
+    top: 18px;
+    right: 18px;
+  }
+
+  .dialogTitle {
+    font-size: 2.35rem;
+  }
+}
+
+@media (max-height: 760px) {
+  .hero {
+    padding-top: 84px;
+    padding-bottom: 26px;
+  }
+
+  .illustrationFrame {
+    width: clamp(205px, 34svh, 270px);
+    margin-top: -24px;
+  }
+
+  .copy {
+    margin-top: -68px;
+  }
+
+  .headline {
+    height: clamp(135px, 22svh, 190px);
+  }
+
+  .supportingCopy {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illustrationFrame,
+  .copy {
+    animation: none;
+  }
+
+  .cloudFallback {
+    transition: none;
+  }
+
+  .cta {
+    transition: none;
+  }
+}

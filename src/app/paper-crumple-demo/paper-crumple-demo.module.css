@@ -1,0 +1,241 @@
+@import url("https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap");
+
+@font-face {
+  font-family: "FD Credible";
+  src: url("/fonts/fd-credible-regular.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.header {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 36px;
+  pointer-events: none;
+}
+
+.logoLink,
+.cta,
+.soundToggle {
+  pointer-events: auto;
+}
+
+.logo {
+  display: block;
+  color: #171717;
+  font-family: "UnifrakturMaguntia", "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.cta {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  border-radius: 999px;
+  background: #171717;
+  padding: 0 19px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.cta:hover {
+  background: #000;
+  transform: translateY(-2px);
+}
+
+.cta:focus-visible,
+.logoLink:focus-visible,
+.soundToggle:focus-visible {
+  outline: 3px solid #a3ff38;
+  outline-offset: 4px;
+}
+
+.soundToggle {
+  position: absolute;
+  z-index: 10;
+  right: 36px;
+  bottom: 30px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #171717;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  color: #171717;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.soundToggle svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+.soundToggle:hover {
+  background: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+}
+
+.dialog {
+  width: min(500px, calc(100vw - 32px));
+  max-height: min(790px, calc(100svh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #171717;
+  border-radius: 24px;
+  background: #fff;
+  color: #171717;
+  font-family: sans-serif;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 68%);
+}
+
+.dialogInner {
+  position: relative;
+  padding: 34px 32px 32px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #171717;
+  cursor: pointer;
+  font-size: 1.25rem;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.closeButton:hover {
+  background: #e5e5e5;
+}
+
+.dialogTitle {
+  margin: 0;
+  color: #171717;
+  font-family: "FD Credible", sans-serif;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.dialogCopy {
+  max-width: 380px;
+  margin: 18px 0 0;
+  color: #171717;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.formShell {
+  margin-top: 26px;
+}
+
+.formShell :global(input),
+.formShell :global(button[role="combobox"]) {
+  border-color: rgb(16 16 16 / 16%) !important;
+  background: #fff !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+
+.formShell :global(input::placeholder),
+.formShell :global(label),
+.formShell :global(.text-neutral-800),
+.formShell :global(button[type="button"]) {
+  color: #171717 !important;
+}
+
+.formShell :global(button[type="submit"]) {
+  min-height: 52px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #a3ff38 !important;
+  color: #171717 !important;
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 20px;
+  }
+
+  .logo {
+    font-size: 25px;
+  }
+
+  .cta {
+    min-height: 38px;
+    padding: 0 15px;
+    font-size: 12px;
+  }
+
+  .soundToggle {
+    right: 20px;
+    bottom: 20px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .dialogInner {
+    padding: 30px 22px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.cta {
+    transition: none;
+  }
+
+  .soundToggle {
+    transition: none;
+  }
+}

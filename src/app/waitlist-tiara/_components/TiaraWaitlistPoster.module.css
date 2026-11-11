@@ -1,0 +1,602 @@
+.poster {
+  --ink: #111111;
+  --deep-rose: #111111;
+  --ballet-pink: #f6d9e8;
+  --powder-pink: #fbe9f1;
+  --pearl: #fffdfd;
+  --lilac: #e7ddf5;
+  --silver: #b6aec0;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--ink);
+  color-scheme: light;
+  font-family: 'Satoshi', sans-serif;
+}
+
+.poster::before,
+.poster::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.poster::before {
+  inset: -20%;
+  opacity: 0;
+  background:
+    linear-gradient(112deg, transparent 23%, rgb(255 255 255 / 78%) 35%, transparent 47%),
+    linear-gradient(72deg, transparent 56%, rgb(229 212 243 / 40%) 67%, transparent 78%);
+  transform: rotate(-4deg);
+}
+
+.poster::after {
+  inset: 0;
+  opacity: 0;
+  background-image: repeating-linear-gradient(108deg, transparent 0 8px, rgb(255 255 255 / 25%) 9px, transparent 10px 18px);
+  mix-blend-mode: soft-light;
+}
+
+.pearlShimmer {
+  position: absolute;
+  z-index: -1;
+  inset: -30% auto -30% -65%;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 54%), transparent);
+  filter: blur(18px);
+  transform: skewX(-14deg);
+  display: none;
+}
+
+.lightBloom {
+  position: absolute;
+  z-index: -1;
+  top: 12%;
+  left: 50%;
+  width: min(72vw, 900px);
+  aspect-ratio: 2 / 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 76%);
+  filter: blur(72px);
+  pointer-events: none;
+  display: none;
+  transform: translateX(-50%);
+}
+
+.header {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: min(100%, 1600px);
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 56px;
+  transform: translateX(-50%);
+}
+
+.brandLogo {
+  display: block;
+  width: clamp(118px, 13vw, 142px);
+  height: auto;
+}
+
+.cta {
+  position: relative;
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  background: #a3ff38;
+  color: #111111;
+  cursor: pointer;
+  font-family: 'Satoshi', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 0.7rem 1.4rem;
+  transform: scale(1);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+  backdrop-filter: none;
+}
+
+.cta::before {
+  position: absolute;
+  inset: 0 42% 55% 8%;
+  border-radius: inherit;
+  display: none;
+  content: "";
+  pointer-events: none;
+  filter: blur(5px);
+}
+
+.cta span {
+  position: relative;
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.cta:focus-visible,
+.closeButton:focus-visible,
+.attribution a:focus-visible {
+  outline: 2px solid var(--deep-rose);
+  outline-offset: 3px;
+}
+
+.hero {
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.composition > .cta {
+  margin-top: 18px;
+}
+
+.composition {
+  display: flex;
+  width: min(100%, 1220px);
+  flex-direction: column;
+  align-items: center;
+  transform: none;
+}
+
+.tiaraBlock {
+  position: relative;
+  width: min(70vw, 710px);
+}
+
+.tiaraFloat {
+  animation: none;
+}
+
+.tiaraStage {
+  position: relative;
+  height: clamp(225px, 34svh, 355px);
+  min-width: min(80vw, 620px);
+  filter: drop-shadow(0 30px 30px rgb(139 77 115 / 12%));
+}
+
+.queenIllustration {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  filter: brightness(0);
+}
+
+.glint {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(45deg) scale(0.7);
+  animation: glint 5.4s var(--ease-in-out) infinite;
+}
+
+.glint::before,
+.glint::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgb(255 255 255 / 90%);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.glint::before {
+  width: 2px;
+  height: 100%;
+}
+
+.glint::after {
+  width: 100%;
+  height: 2px;
+}
+
+.glintOne {
+  top: 21%;
+  left: 19%;
+}
+
+.glintTwo {
+  top: 34%;
+  right: 15%;
+  animation-delay: 1.7s;
+}
+
+.glintThree {
+  right: 29%;
+  bottom: 18%;
+  width: 10px;
+  animation-delay: 3.4s;
+}
+
+.attribution {
+  position: absolute;
+  z-index: 15;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  margin: 0;
+  color: rgb(17 17 17 / 48%);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.attribution a {
+  color: inherit;
+  text-decoration-color: rgb(91 53 78 / 22%);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.copy {
+  position: relative;
+  z-index: 3;
+  margin-top: 26px;
+}
+
+.headline {
+  display: flex;
+  margin: 0 auto;
+  max-width: 1150px;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 0.12em;
+  color: var(--deep-rose);
+  font-family: var(--font-ballet), cursive;
+  font-size: clamp(3.2rem, 5.55vw, 6.1rem);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.84;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 92%),
+    0 10px 38px rgb(119 70 101 / 10%);
+}
+
+.headline span {
+  display: block;
+}
+
+.supportingCopy {
+  max-width: 520px;
+  margin: 22px auto 0;
+  color: rgb(17 17 17 / 68%);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.dialog {
+  width: min(490px, calc(100vw - 32px));
+  max-height: min(780px, calc(100svh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow:
+    0 34px 100px rgb(0 0 0 / 22%),
+    inset 0 1px 0 #ffffff;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 42%);
+  opacity: 0;
+  backdrop-filter: blur(9px);
+  transition:
+    opacity 220ms var(--ease-out),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.dialogInner {
+  position: relative;
+  padding: 32px 32px 16px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(17 17 17 / 58%);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  transform: scale(1);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+  .closeButton:active {
+  transform: scale(0.96);
+}
+
+.closeButton:hover {
+  background: #e5e5e5;
+  color: #111111;
+}
+
+.dialogTitle {
+  max-width: 340px;
+  margin: 0;
+  padding-right: 46px;
+  color: #111111;
+  font-family: var(--font-ballet), cursive;
+  font-size: 3.25rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.83;
+}
+
+.dialogCopy {
+  max-width: 370px;
+  margin: 16px 0 0;
+  color: rgb(17 17 17 / 65%);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.formShell {
+  margin-top: 26px;
+  border-top: 0 !important;
+  padding-top: 0;
+}
+
+.formShell :global(input),
+.formShell :global(button[role="combobox"]) {
+  border-color: rgb(17 17 17 / 16%) !important;
+  background: rgb(255 255 255 / 78%) !important;
+  color: var(--ink) !important;
+}
+
+.formShell :global(input::placeholder) {
+  color: rgb(17 17 17 / 37%) !important;
+}
+
+.formShell :global(label),
+.formShell :global(.text-neutral-800) {
+  color: var(--ink) !important;
+}
+
+.formShell :global(button[type="button"]) {
+  color: rgb(17 17 17 / 66%) !important;
+}
+
+.formShell :global(button[type="submit"]) {
+  min-height: 52px;
+  border-radius: 999px !important;
+  background: #a3ff38 !important;
+  color: #111111 !important;
+  box-shadow:
+    none !important;
+}
+
+@keyframes pearlSweep {
+  from {
+    transform: translateX(0) skewX(-14deg);
+  }
+  to {
+    transform: translateX(440%) skewX(-14deg);
+  }
+}
+
+@keyframes tiaraFloat {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes glint {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.7);
+  }
+  86% {
+    opacity: 0.95;
+    transform: rotate(45deg) scale(1);
+  }
+  93% {
+    opacity: 0.22;
+    transform: rotate(45deg) scale(0.84);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: #8fe329;
+    transform: translateY(-1px);
+  }
+
+  .closeButton:hover {
+    background: #ffffff;
+    color: var(--deep-rose);
+  }
+
+  .attribution a:hover {
+    color: rgb(91 53 78 / 72%);
+  }
+}
+
+@media (max-width: 767px) {
+  .header {
+    min-height: 72px;
+    padding: 18px 20px;
+  }
+
+  .brandWordmark {
+    font-size: 1.75rem;
+  }
+
+  .cta {
+    min-height: 42px;
+    padding: 0.62rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  .hero {
+    padding: 0 16px;
+  }
+
+  .composition {
+    transform: none;
+  }
+
+  .tiaraBlock {
+    width: min(94vw, 590px);
+  }
+
+  .tiaraStage {
+    height: clamp(198px, 31svh, 275px);
+    min-width: min(100vw, 590px);
+  }
+
+  .copy {
+    margin-top: 22px;
+  }
+
+  .headline {
+    max-width: 590px;
+    font-size: clamp(2.75rem, 13vw, 4.25rem);
+    row-gap: 0.1em;
+    line-height: 0.86;
+  }
+
+  .supportingCopy {
+    max-width: 330px;
+    margin-top: 17px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .composition > .cta {
+    margin-top: 14px;
+  }
+
+  .dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100svh - 20px);
+    border-radius: 22px;
+  }
+
+  .dialogInner {
+    padding: 26px 20px 16px;
+  }
+
+  .closeButton {
+    top: 18px;
+    right: 18px;
+  }
+
+  .dialogTitle {
+    font-size: 2.8rem;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 767px) {
+  .tiaraStage {
+    height: 190px;
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 11.5vw, 3.25rem);
+  }
+
+  .supportingCopy {
+    margin-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pearlShimmer,
+  .tiaraFloat,
+  .glint {
+    animation: none;
+  }
+
+  .dialog,
+  .dialog[open] {
+    transform: none;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+
+  .dialog::backdrop {
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+}

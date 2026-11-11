@@ -49,7 +49,7 @@ async function recordShot(browser, name, shot) {
   const clock = await createFrameClock(page, framesDir, { fps: FPS });
   const cursor = createCursor(page, clock, shot.cursorStart);
   await page.goto(url, { waitUntil: "load" });
-  await shot.run({ page, cursor, wait: clock.wait });
+  await shot.run({ page, cursor, wait: clock.wait, advance: clock.advance });
   await clock.dispose();
   const frameCount = clock.frames;
 

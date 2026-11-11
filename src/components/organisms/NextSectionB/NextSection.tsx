@@ -15,7 +15,7 @@ export default function NextSectionB() {
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-full w-full"
       />
       <div className="pointer-events-auto mb-6 sm:mb-10">
-        <Logo3D className="h-24 w-24 sm:h-36 sm:w-36 lg:h-44 lg:w-44" spinWithScroll />
+        <Logo3D className="h-24 w-24 sm:h-36 sm:w-36 lg:h-44 lg:w-44" spinSpeed={0.9} />
       </div>
       <h2 className="pointer-events-none font-pixel max-w-4xl text-2xl leading-tight text-black sm:text-4xl lg:text-5xl">
         Ditch the subscription. You&apos;re too hot
@@ -27,7 +27,7 @@ export default function NextSectionB() {
         using content you create for the brand. No cash required.
       </p>
       <Link href="/waitlist" className="pointer-events-auto mt-6 sm:mt-8">
-        <Button variant="dark" size="lg" pill className="min-w-[160px]" style={{ boxShadow: "none" }}>
+        <Button variant="dark" size="lg" pill className="min-w-[160px]" style={{ boxShadow: "none", color: "#A3FF38" }}>
           Join waitlist
         </Button>
       </Link>

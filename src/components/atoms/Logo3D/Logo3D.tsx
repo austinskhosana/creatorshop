@@ -19,6 +19,8 @@ interface Logo3DProps {
   spinWithScroll?: boolean;
   /** Idle auto-spin speed in radians/second. Ignored when spinWithScroll is true. */
   spinSpeed?: number;
+  /** Static [x, y, z] model tilt in radians, applied under the idle spin. */
+  baseRotation?: [number, number, number];
   /** Color of the accent point light and lightformer — defaults to the brand green. */
   accentColor?: string;
 }
@@ -28,6 +30,7 @@ export default function Logo3D({
   modelUrl = MODEL_URL,
   spinWithScroll = false,
   spinSpeed = 0.15,
+  baseRotation = [0, 0, 0],
   accentColor = "#A3FF38",
 }: Logo3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,7 +64,7 @@ export default function Logo3D({
   }, []);
 
   return (
-    <div ref={containerRef} className={cn("relative h-28 w-28", className)}>
+    <div ref={containerRef} data-logo-ready={ready ? "true" : "false"} className={cn("relative h-28 w-28", className)}>
       {inView && !ready && (
         <div className="absolute inset-[15%] animate-pulse rounded-full bg-black/10" aria-hidden="true" />
       )}
@@ -70,6 +73,7 @@ export default function Logo3D({
           modelUrl={modelUrl}
           spinWithScroll={spinWithScroll}
           spinSpeed={spinSpeed}
+          baseRotation={baseRotation}
           accentColor={accentColor}
           onReady={() => setReady(true)}
         />

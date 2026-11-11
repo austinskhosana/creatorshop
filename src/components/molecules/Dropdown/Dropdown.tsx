@@ -111,6 +111,7 @@ export default function Dropdown({ value, onChange, options, ariaLabel, align = 
         type="button"
         disabled={disabled}
         aria-label={ariaLabel}
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}

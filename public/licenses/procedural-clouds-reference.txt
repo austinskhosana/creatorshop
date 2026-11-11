@@ -1,0 +1,9 @@
+Procedural cloud shader adapted from:
+
+"Procedural Clouds Extending Three.js' Sprite"
+by Robert Borghesi, published by Codrops.
+
+Source: https://github.com/dghez/THREEJS_Procedural-cloud
+Article: https://tympanus.net/codrops/?p=46546
+
+The referenced package declares the ISC license.

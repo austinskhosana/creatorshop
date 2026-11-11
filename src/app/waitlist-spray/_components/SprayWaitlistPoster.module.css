@@ -1,0 +1,408 @@
+@font-face {
+  font-family: "FD Credible";
+  src: url("/fonts/fd-credible-regular.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.poster {
+  --ink: #101010;
+  --lime: #a3ff38;
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #ffffff;
+  color: var(--ink);
+  color-scheme: light;
+  font-family: "Satoshi", sans-serif;
+}
+
+.header {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: min(100%, 1600px);
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 56px;
+  transform: translateX(-50%);
+}
+
+.brandLogo {
+  display: block;
+  width: clamp(118px, 13vw, 142px);
+  height: auto;
+}
+
+.cta {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  box-shadow: none;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: "Satoshi", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 0.7rem 1.4rem;
+}
+
+.cta:focus-visible,
+.closeButton:focus-visible,
+.dialogTitle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hero {
+  display: grid;
+  min-height: 100svh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 106px 34px 42px;
+}
+
+.composition {
+  width: min(100%, 1480px);
+}
+
+.posterStage {
+  position: relative;
+  min-height: min(54vw, 650px);
+}
+
+.headline {
+  position: relative;
+  z-index: 2;
+  width: 72%;
+  margin: 0;
+  color: var(--ink);
+  font-family: "FD Credible", sans-serif;
+  font-size: clamp(5.8rem, 8.2vw, 9.4rem);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.73;
+}
+
+.headline > span {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+}
+
+.lineOne {
+  margin-left: 2.5%;
+}
+
+.lineTwo {
+  margin-top: 0.04em;
+}
+
+.lineThree {
+  margin-top: 0.02em;
+  margin-left: 13%;
+}
+
+.sprayedWord {
+  position: relative;
+  white-space: nowrap;
+}
+
+.sprayDust {
+  position: absolute;
+  z-index: -1;
+  top: -0.08em;
+  right: -0.03em;
+  width: 0.035em;
+  height: 0.035em;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow:
+    0.16em -0.03em 0 -0.009em var(--ink),
+    0.26em 0.08em 0 -0.012em var(--ink),
+    0.19em 0.24em 0 -0.006em var(--ink),
+    0.34em 0.31em 0 -0.012em var(--ink),
+    0.08em 0.4em 0 -0.008em var(--ink),
+    -0.04em 0.48em 0 -0.012em var(--ink),
+    0.23em 0.54em 0 -0.011em var(--ink),
+    -0.08em 0.14em 0 -0.013em var(--ink);
+}
+
+.illustrationFrame {
+  position: absolute;
+  z-index: 3;
+  top: 27%;
+  right: auto;
+  left: 42%;
+  width: clamp(380px, 32vw, 470px);
+  aspect-ratio: 1084 / 924;
+  pointer-events: none;
+}
+
+.illustration {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.supportingCopy {
+  position: relative;
+  z-index: 5;
+  max-width: 530px;
+  margin: -0.4rem 0 0 2.5%;
+  color: var(--ink);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.dialog {
+  width: min(500px, calc(100vw - 32px));
+  max-height: min(790px, calc(100svh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--ink);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: "Satoshi", sans-serif;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 68%);
+}
+
+.dialogInner {
+  position: relative;
+  padding: 34px 32px 32px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.dialogTitle {
+  max-width: none;
+  margin: 0;
+  padding-right: 0;
+  color: var(--ink);
+  font-family: "FD Credible", sans-serif;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.dialogCopy {
+  max-width: 380px;
+  margin: 18px 0 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.formShell {
+  margin-top: 26px;
+  border-top: 0 !important;
+  padding-top: 0;
+}
+
+.formShell :global(input),
+.formShell :global(button[role="combobox"]) {
+  border-color: rgb(16 16 16 / 16%) !important;
+  background: #ffffff !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+.formShell :global(input::placeholder) {
+  color: rgb(16 16 16 / 48%) !important;
+}
+
+.formShell :global(label),
+.formShell :global(.text-neutral-800),
+.formShell :global(button[type="button"]) {
+  color: var(--ink) !important;
+}
+
+.formShell :global(button[type="submit"]) {
+  min-height: 52px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--lime) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: #95f52a;
+  }
+
+  .closeButton:hover {
+    background: #e5e5e5;
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 1100px) {
+  .headline {
+    width: 70%;
+    font-size: clamp(4.75rem, 8.3vw, 6.4rem);
+  }
+
+  .posterStage {
+    min-height: min(60vw, 620px);
+  }
+
+  .illustrationFrame {
+    top: 27%;
+    right: auto;
+    left: 45%;
+    width: clamp(330px, 35vw, 400px);
+  }
+}
+
+@media (max-width: 900px) {
+  .header {
+    min-height: 72px;
+    padding: 18px 20px;
+  }
+
+  .cta {
+    min-height: 42px;
+    padding: 0.62rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  .hero {
+    display: block;
+    padding: 100px 16px 32px;
+  }
+
+  .composition {
+    width: 100%;
+  }
+
+  .posterStage {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .headline {
+    width: 100%;
+    font-size: clamp(4rem, 19.4vw, 6rem);
+    letter-spacing: -0.06em;
+    line-height: 0.72;
+  }
+
+  .lineOne {
+    margin-left: 1%;
+  }
+
+  .lineTwo {
+    margin-top: 0.08em;
+  }
+
+  .lineThree {
+    margin-top: 0.07em;
+    margin-left: 8%;
+  }
+
+  .illustrationFrame {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    align-self: flex-end;
+    width: min(72vw, 350px);
+    margin-top: -6px;
+    margin-right: 0;
+  }
+
+  .supportingCopy {
+    max-width: 310px;
+    margin: 8px 0 0 2%;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100svh - 20px);
+    border-radius: 20px;
+  }
+
+  .dialogInner {
+    padding: 28px 20px 24px;
+  }
+
+  .closeButton {
+    top: 18px;
+    right: 18px;
+  }
+}
+
+@media (max-width: 410px) {
+  .headline {
+    font-size: 18.3vw;
+  }
+
+}
+
+@media (min-width: 1600px) {
+  .illustrationFrame {
+    top: 37%;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 768px) {
+  .hero {
+    padding-top: 92px;
+    padding-bottom: 26px;
+  }
+
+  .posterStage {
+    min-height: min(52vw, 560px);
+  }
+
+  .headline {
+    font-size: clamp(5rem, 8.2vw, 8rem);
+  }
+
+  .illustrationFrame {
+    width: clamp(330px, 30vw, 430px);
+  }
+}
