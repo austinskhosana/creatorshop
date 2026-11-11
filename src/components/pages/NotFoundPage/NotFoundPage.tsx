@@ -14,8 +14,8 @@ interface NotFoundPageProps {
 
 /** The 404: a missing listing, profile, shop or any URL the app doesn't know. */
 export default function NotFoundPage({
-  action = { label: "Browse the shop", href: "/explore" },
-  secondaryAction = { label: "Go home", href: "/" },
+  action: _action,
+  secondaryAction: _secondaryAction,
 }: NotFoundPageProps) {
   return (
     <div className="flex min-h-dvh items-center justify-center px-5 py-12">
@@ -25,8 +25,6 @@ export default function NotFoundPage({
         illustration={<EmptyCompass />}
         title="Page not found"
         description="This link may be broken, or the page may have moved."
-        action={action}
-        secondaryAction={secondaryAction}
       />
     </div>
   );
