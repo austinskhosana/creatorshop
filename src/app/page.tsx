@@ -3,6 +3,7 @@ import { NextSection } from "@/components/organisms/NextSection";
 import { HowItWorksSection } from "@/components/organisms/HowItWorksSection";
 import { FAQSection } from "@/components/organisms/FAQSection";
 import { Footer } from "@/components/organisms/Footer";
+import { WaitlistModalProvider } from "@/components/organisms/WaitlistModal";
 
 const MODEL_URLS = [
   "/models/symbol-3d.glb",
@@ -13,7 +14,7 @@ const MODEL_URLS = [
 
 export default function Home() {
   return (
-    <>
+    <WaitlistModalProvider audience="creator">
       {/* Warms the HTTP cache for the 3D symbols this page renders — they're
           small now (~150-275KB each after compression), so fetching all four
           up front means each Logo3D's model is already cached by the time
@@ -28,6 +29,6 @@ export default function Home() {
       </div>
       <FAQSection />
       <Footer />
-    </>
+    </WaitlistModalProvider>
   );
 }

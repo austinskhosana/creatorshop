@@ -1,9 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { BoltIcon, ClipboardIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
 import { PricingCard } from "@/components/molecules/PricingCard";
+import { useWaitlistAction } from "@/components/organisms/WaitlistModal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -27,7 +27,7 @@ function entranceProps(index: number, reduce: boolean | null) {
 
 export default function PricingSection() {
   const reduce = useReducedMotion();
-  const router = useRouter();
+  const openWaitlist = useWaitlistAction("/brand/signup");
 
   return (
     <section className="bg-white px-6 pt-40 text-center sm:px-10 sm:pt-56 lg:px-16 lg:pt-72">
@@ -62,7 +62,7 @@ export default function PricingSection() {
           ]}
           buttonLabel="Join waitlist"
           buttonVariant="dark"
-          onButtonClick={() => router.push("/brand/signup")}
+          onButtonClick={openWaitlist}
           featured
         />
 

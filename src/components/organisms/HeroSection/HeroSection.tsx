@@ -1,11 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/atoms/Button";
 import { Navbar } from "@/components/organisms/Navbar";
 import { PixelTrail } from "@/components/atoms/PixelTrail";
 import { ScrollIndicator } from "@/components/atoms/ScrollIndicator";
 import { SocialCapitalCard } from "@/components/organisms/SocialCapitalCard";
 import { TextScramble, SCRAMBLE_CHARS_ALPHANUMERIC } from "@/components/atoms/TextScramble";
+import { WaitlistButton } from "@/components/organisms/WaitlistModal";
 
 const HERO_COPY = "Trade posts for software access. A new way to pay, built for creators.";
 const HERO_COPY_MOBILE =
@@ -48,11 +47,15 @@ export default function HeroSection() {
           />
         </div>
 
-        <Link href="/waitlist" className="pointer-events-auto order-2">
-          <Button variant="dark" size="md" pill className="min-w-[150px]" style={{ boxShadow: "none" }}>
-            Join waitlist
-          </Button>
-        </Link>
+        <WaitlistButton
+          variant="dark"
+          size="md"
+          pill
+          className="pointer-events-auto order-2 min-w-[150px]"
+          style={{ boxShadow: "none" }}
+        >
+          Join waitlist
+        </WaitlistButton>
 
         <SocialCapitalCard className="order-3 mt-12 max-w-md sm:mt-0 sm:order-1" />
       </div>

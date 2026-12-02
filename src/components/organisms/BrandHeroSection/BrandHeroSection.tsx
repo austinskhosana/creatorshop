@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/atoms/Button";
 import { MeshGradientPanel } from "@/components/atoms/MeshGradientPanel";
 import { BrandCardVisual } from "@/components/molecules/BrandCardVisual";
+import { useWaitlistAction } from "@/components/organisms/WaitlistModal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -27,6 +28,7 @@ function entranceProps(index: number, reduce: boolean | null) {
 export default function BrandHeroSection() {
   const reduce = useReducedMotion();
   const router = useRouter();
+  const openWaitlist = useWaitlistAction("/brand/signup");
 
   return (
     <section className="bg-white px-6 pb-6 text-center sm:px-10 sm:pb-10 lg:px-16">
@@ -46,7 +48,7 @@ export default function BrandHeroSection() {
           fees, no retainers.
         </motion.p>
         <div className="mt-8 flex items-center justify-center gap-3">
-          <Button variant="primary" size="md" pill onClick={() => router.push("/brand/signup")} style={{ border: "none", boxShadow: "none" }}>
+          <Button variant="primary" size="md" pill onClick={openWaitlist} style={{ border: "none", boxShadow: "none" }}>
             Join waitlist
           </Button>
           <Button variant="secondary" size="md" pill onClick={() => router.push("/")} style={{ boxShadow: "none" }}>

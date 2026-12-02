@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/atoms/Button";
 import { Fire } from "@/components/atoms/Fire";
 import { Logo3D } from "@/components/atoms/Logo3D";
+import { useWaitlistAction } from "@/components/organisms/WaitlistModal";
 
 export default function BrandMomentSection() {
-  const router = useRouter();
+  const openWaitlist = useWaitlistAction("/brand/signup");
 
   return (
     <section className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white px-6 text-center sm:px-10 lg:px-16">
@@ -25,7 +25,7 @@ export default function BrandMomentSection() {
             size="md"
             pill
             className="mt-10"
-            onClick={() => router.push("/brand/signup")}
+            onClick={openWaitlist}
             style={{ border: "none", boxShadow: "none" }}
           >
             Join waitlist

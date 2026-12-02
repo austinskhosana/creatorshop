@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/atoms/Button";
 import { TextScramble, SCRAMBLE_CHARS_ALPHANUMERIC } from "@/components/atoms/TextScramble";
 import { cn } from "@/lib/utils";
+import { useOptionalWaitlistModal } from "@/components/organisms/WaitlistModal";
 
 const NAV_LINKS = [
   { label: "How it works", href: "#how-it-works" },
@@ -126,7 +127,7 @@ function logoEntranceProps(reduce: boolean | null) {
 interface NavbarProps {
   variant?: "default" | "compact";
   /** Where the primary button goes. Without it the button reads "Join waitlist" and has no destination yet. */
-  cta?: { label: string; href: string };
+  cta?: { label: string; href?: string; opensWaitlist?: boolean };
   /** Adds a quiet "Sign in" link beside the primary button. */
   signInHref?: string;
   className?: string;
@@ -137,6 +138,7 @@ export default function Navbar({ variant = "default", cta, signInHref, className
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
+  const waitlist = useOptionalWaitlistModal();
 
   useEffect(() => {
     if (!open) return;
@@ -194,17 +196,42 @@ export default function Navbar({ variant = "default", cta, signInHref, className
               </motion.div>
             );
           })}
-          {[signInHref && { label: "Sign in", href: signInHref }, cta].filter((link): link is { label: string; href: string } => Boolean(link)).map((link) => (
-            <motion.div key={link.href} variants={reduce ? linkVariantsReduced : linkVariants} className="w-full max-w-xs">
+          {signInHref ? (
+            <motion.div variants={reduce ? linkVariantsReduced : linkVariants} className="w-full max-w-xs">
               <Link
-                href={link.href}
+                href={signInHref}
                 onClick={() => setOpen(false)}
                 className="block w-full rounded-lg px-2 py-3 text-center text-2xl font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
               >
-                {link.label}
+                Sign in
               </Link>
             </motion.div>
-          ))}
+          ) : null}
+          {cta ? (
+            <motion.div variants={reduce ? linkVariantsReduced : linkVariants} className="w-full max-w-xs">
+              {cta.opensWaitlist ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    if (waitlist) waitlist.openWaitlist();
+                    else router.push(cta.href ?? "/waitlist");
+                  }}
+                  className="block w-full rounded-lg px-2 py-3 text-center text-2xl font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
+                >
+                  {cta.label}
+                </button>
+              ) : (
+                <Link
+                  href={cta.href ?? "/waitlist"}
+                  onClick={() => setOpen(false)}
+                  className="block w-full rounded-lg px-2 py-3 text-center text-2xl font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
+                >
+                  {cta.label}
+                </Link>
+              )}
+            </motion.div>
+          ) : null}
         </motion.nav>
       )}
     </AnimatePresence>
@@ -290,7 +317,13 @@ export default function Navbar({ variant = "default", cta, signInHref, className
             variant="primary"
             size="md"
             pill
-            onClick={cta ? () => router.push(cta.href) : undefined}
+            onClick={
+              cta?.opensWaitlist
+                ? (waitlist?.openWaitlist ?? (() => router.push(cta.href ?? "/waitlist")))
+                : cta?.href
+                  ? () => router.push(cta.href!)
+                  : undefined
+            }
             style={{ border: "none", boxShadow: "none" }}
           >
             {cta?.label ?? "Join waitlist"}
