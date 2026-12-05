@@ -1,18 +1,18 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CheckCircleIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ExclamationCircleIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Button from "@/components/atoms/Button/Button";
 import Input from "@/components/atoms/Input/Input";
 import PlatformIcon from "@/components/atoms/PlatformIcon/PlatformIcon";
 import { Fire } from "@/components/atoms/Fire";
 import Dropdown from "@/components/molecules/Dropdown/Dropdown";
 import { BrandCardVisual } from "@/components/molecules/BrandCardVisual";
-import { showToast } from "@/components/molecules/Toast";
 import { SocialCapitalCard } from "@/components/organisms/SocialCapitalCard";
-import { validateWaitlistPayload, type WaitlistAudience, type WaitlistFieldError } from "@/lib/waitlist";
+import { validateWaitlistPayload, type WaitlistAudience, type WaitlistFieldError, type WaitlistPayload } from "@/lib/waitlist";
 import { cn } from "@/lib/utils";
+import DitherTransition from "./DitherTransition";
 
 const CREATOR_PLATFORMS = ["Instagram", "TikTok", "YouTube", "X", "LinkedIn", "Newsletter"];
 
@@ -32,6 +32,7 @@ type SocialHandle = {
 type WaitlistFormProps = {
   audience: WaitlistAudience;
   compact?: boolean;
+  onSuccess?: (payload: WaitlistPayload) => void;
   showIntro?: boolean;
   showRequiredIndicators?: boolean;
   submitLabel?: string;
@@ -51,15 +52,11 @@ const COPY = {
     title: "Put your product in the next drop",
     description: "Join the first software teams trading subscription access for creator distribution.",
     button: "Join waitlist",
-    success: "You’re on the brand list.",
-    toast: "Brand access request saved.",
   },
   creator: {
     title: "Ditch the subscription pay with a post instead",
     description: "Join the first creators using posts to pay for software.",
     button: "Join waitlist",
-    success: "You’re on the creator list.",
-    toast: "Creator access request saved.",
   },
 } satisfies Record<WaitlistAudience, Record<string, string>>;
 
@@ -68,33 +65,17 @@ const formChrome = {
   creator: "border-neutral-950 bg-white shadow-[8px_8px_0_#0f0f0f]",
 } satisfies Record<WaitlistAudience, string>;
 
-function WaitlistSuccess({ audience }: { audience: WaitlistAudience }) {
-  return (
-    <div className="rounded-[16px] border-2 border-neutral-950 bg-white p-6 shadow-[6px_6px_0_#A3FF38]">
-      <div className="flex items-start gap-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#A3FF38] text-neutral-950">
-          <CheckCircleIcon className="size-5" />
-        </span>
-        <div className="pt-0.5">
-          <p className="text-lg font-medium tracking-[-0.02em] text-neutral-950">{COPY[audience].success}</p>
-          <p className="mt-1.5 text-sm leading-6 text-neutral-500">
-            We&apos;ll send the key when the next access batch opens.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function WaitlistForm({
   audience,
   compact = false,
+  onSuccess,
   showIntro = true,
   showRequiredIndicators = true,
   submitLabel,
   submitContent,
   submitButtonClassName,
 }: WaitlistFormProps) {
+  const router = useRouter();
   const pathname = usePathname();
   const [form, setForm] = useState<WaitlistFormState>(INITIAL_FORM);
   const [socialHandles, setSocialHandles] = useState<SocialHandle[]>([
@@ -104,7 +85,15 @@ export default function WaitlistForm({
   const [errors, setErrors] = useState<WaitlistFieldError>({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/waitlist/success");
+  }, [router]);
+
+  const navigateToSuccess = useCallback(() => {
+    router.push("/waitlist/success", { scroll: false });
+  }, [router]);
 
   const set = (key: keyof WaitlistFormState) => (value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -174,28 +163,27 @@ export default function WaitlistForm({
         return;
       }
 
-      setSubmitted(true);
-      showToast({ title: COPY[audience].toast, description: "Keep an eye on your inbox.", icon: "check" });
+      onSuccess?.(validation.data);
+      setTransitioning(true);
     } catch {
-      setMessage("We could not reach the waitlist. Try again in a moment.");
+      setMessage("The waitlist is taking a minute. Your details are still here. Try again shortly.");
     } finally {
       setLoading(false);
     }
   }
 
-  if (submitted) return <WaitlistSuccess audience={audience} />;
-
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className={cn(
-        "w-full",
-        compact ? "space-y-4" : "rounded-[24px] border-2 p-5 sm:p-6",
-        "[&_button]:rounded-lg [&_input]:rounded-lg",
-        !compact && formChrome[audience],
-      )}
-    >
+    <>
+      <form
+        onSubmit={submit}
+        noValidate
+        className={cn(
+          "w-full",
+          compact ? "space-y-4" : "rounded-[24px] border-2 p-5 sm:p-6",
+          "[&_button]:rounded-lg [&_input]:rounded-lg",
+          !compact && formChrome[audience],
+        )}
+      >
       {showIntro ? (
         <div className={cn(audience === "creator" && "text-center")}>
           <h2 className="mt-2 text-2xl font-medium leading-tight text-neutral-950">
@@ -218,7 +206,7 @@ export default function WaitlistForm({
             <div className="space-y-2.5">
               <span className="text-sm font-medium text-neutral-800">
                 Social handles
-                {showRequiredIndicators ? <span aria-hidden="true" className="ml-0.5 text-red-500">*</span> : null}
+                {showRequiredIndicators ? <span aria-hidden="true" className="ml-0.5 text-neutral-400">*</span> : null}
               </span>
               {socialHandles.map((item, index) => (
                 <div key={item.id} className="grid grid-cols-[minmax(150px,0.65fr)_minmax(0,1fr)] items-start gap-2">
@@ -276,12 +264,28 @@ export default function WaitlistForm({
         <Input label={audience === "brand" ? "Work email" : "Email"} type="email" autoComplete="email" value={form.email} onChange={(event) => set("email")(event.target.value)} error={errors.email} required showRequiredIndicator={showRequiredIndicators} />
       </div>
 
-      {message ? <p className="mt-4 text-sm leading-6 text-red-500">{message}</p> : null}
+      {message ? (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-3 text-neutral-700"
+        >
+          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-neutral-700 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]">
+            <ExclamationCircleIcon className="size-4" aria-hidden="true" />
+          </span>
+          <p className="text-[0.8125rem] leading-5">{message}</p>
+        </div>
+      ) : null}
 
-      <Button type="submit" variant="dark" size="lg" fullWidth loading={loading} className={cn("mt-5", submitButtonClassName)} style={{ borderRadius: 12, boxShadow: "none" }}>
-        {submitContent ?? submitLabel ?? COPY[audience].button}
-      </Button>
-    </form>
+        <Button type="submit" variant="dark" size="lg" fullWidth loading={loading || transitioning} className={cn("mt-5", submitButtonClassName)} style={{ borderRadius: 12, boxShadow: "none" }}>
+          {submitContent ?? submitLabel ?? COPY[audience].button}
+        </Button>
+      </form>
+
+      {transitioning ? (
+        <DitherTransition direction="cover" topLayer onComplete={navigateToSuccess} />
+      ) : null}
+    </>
   );
 }
 

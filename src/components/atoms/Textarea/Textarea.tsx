@@ -35,7 +35,7 @@ export default function Textarea({
           <label htmlFor={id} className="text-sm font-medium text-neutral-800">
             {label}
             {props.required && (
-              <span aria-hidden="true" className="ml-0.5 text-red-500">
+              <span aria-hidden="true" className="ml-0.5 text-neutral-400">
                 *
               </span>
             )}

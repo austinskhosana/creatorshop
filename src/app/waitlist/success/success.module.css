@@ -1,0 +1,44 @@
+@font-face {
+  font-family: "FD Credible";
+  src: url("/fonts/fd-credible-regular.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.page {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  color: #0a0a0a;
+  padding: 32px 24px;
+}
+
+.content {
+  width: min(100%, 720px);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: "FD Credible", sans-serif;
+  font-size: clamp(4.2rem, 10vw, 8.5rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.78;
+  text-wrap: balance;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding-inline: 20px;
+  }
+
+  .title {
+    font-size: clamp(3.75rem, 21vw, 6.25rem);
+    line-height: 0.82;
+  }
+
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
-import { BuildingStorefrontIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/atoms/Button";
 import { ModalPanel } from "@/components/molecules/ModalPanel";
@@ -75,13 +74,6 @@ export default function WaitlistModalProvider({ audience, children }: { audience
         onOpenChange={setOpen}
         title={copy.title}
         description={copy.description}
-        icon={
-          audience === "brand" ? (
-            <BuildingStorefrontIcon className="size-5" strokeWidth={1.75} />
-          ) : (
-            <SparklesIcon className="size-5" strokeWidth={1.75} />
-          )
-        }
       >
         <div className="mt-6">
           <WaitlistForm audience={audience} compact showIntro={false} />

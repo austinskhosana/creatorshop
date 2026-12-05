@@ -36,7 +36,7 @@ export default function Input({
           <span>
             {label}
             {props.required && showRequiredIndicator && (
-              <span aria-hidden="true" className="ml-0.5 text-red-500">
+              <span aria-hidden="true" className="ml-0.5 text-neutral-400">
                 *
               </span>
             )}
