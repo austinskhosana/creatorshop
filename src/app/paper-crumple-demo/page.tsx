@@ -9,6 +9,7 @@ import styles from "./paper-crumple-demo.module.css";
 export default function PaperCrumpleDemo() {
   const sceneRef = useRef<HTMLIFrameElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const ctaRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -19,6 +20,10 @@ export default function PaperCrumpleDemo() {
 
   function closeWaitlist() {
     dialogRef.current?.close();
+  }
+
+  function handleDialogClose() {
+    ctaRef.current?.focus();
   }
 
   function syncSound(enabled: boolean) {
@@ -50,7 +55,7 @@ export default function PaperCrumpleDemo() {
           <span className={styles.logo}>Creatorshop</span>
         </Link>
 
-        <button type="button" className={styles.cta} onClick={openWaitlist}>
+        <button ref={ctaRef} type="button" className={styles.cta} onClick={openWaitlist}>
           Join waitlist
         </button>
       </header>
@@ -60,7 +65,7 @@ export default function PaperCrumpleDemo() {
         className={styles.dialog}
         aria-labelledby="paper-waitlist-title"
         aria-describedby="paper-waitlist-description"
-        onClose={() => document.querySelector<HTMLButtonElement>(".cta")?.focus()}
+        onClose={handleDialogClose}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeWaitlist();
         }}
@@ -76,7 +81,13 @@ export default function PaperCrumpleDemo() {
             Tell us where you create. We will let you know when the next access batch opens.
           </p>
           <div className={styles.formShell}>
-            <WaitlistForm audience="creator" compact showIntro={false} showRequiredIndicators={false} submitLabel="Join the waitlist" />
+            <WaitlistForm
+              audience="creator"
+              compact
+              showIntro={false}
+              showRequiredIndicators={false}
+              submitLabel="Join the waitlist"
+            />
           </div>
         </div>
       </dialog>
