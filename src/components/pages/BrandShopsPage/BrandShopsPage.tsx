@@ -17,15 +17,15 @@ import { getShopper } from "@/lib/mock-brand";
 import { brandStore, useBrandState } from "@/lib/store/brand-store";
 
 const FILTERS: { label: string; states: BrandShopState[] }[] = [
-  { label: "Needs you", states: ["posted", "overdue", "under_review"] },
-  { label: "Awaiting post", states: ["approved"] },
+  { label: "Needs you", states: ["draft", "posted", "overdue", "under_review"] },
+  { label: "In progress", states: ["approved", "ready"] },
   { label: "Access active", states: ["confirmed", "active"] },
   { label: "Completed", states: ["expired", "incomplete"] },
-  { label: "All", states: ["posted", "overdue", "under_review", "approved", "confirmed", "active", "expired", "incomplete"] },
+  { label: "All", states: ["draft", "posted", "overdue", "under_review", "approved", "ready", "confirmed", "active", "expired", "incomplete"] },
 ];
 
-/** Most urgent first: proof to check, then overdue, then nearest deadline. */
-const URGENCY: Record<BrandShopState, number> = { posted: 0, under_review: 1, overdue: 2, approved: 3, confirmed: 4, active: 5, expired: 6, incomplete: 7 };
+/** Most urgent first: drafts and proof to check, then overdue, then nearest deadline. */
+const URGENCY: Record<BrandShopState, number> = { draft: 0, posted: 0, under_review: 1, overdue: 2, approved: 3, ready: 3, confirmed: 4, active: 5, expired: 6, incomplete: 7 };
 
 /** B6/B7 — every approved shop: deadlines, overdue flags, proof confirmation, receipts. */
 function Shops() {
@@ -84,7 +84,7 @@ function Shops() {
               <EmptyState
                 illustration={<EmptyBag />}
                 title={selected === 0 ? "Nothing needs you right now" : `No shops ${filter.label.toLowerCase()}`}
-                description={selected === 0 ? "Proof to check and overdue posts show up here first." : "Shops move between tabs as creators post and you confirm."}
+                description={selected === 0 ? "Drafts and posts to check, plus anything overdue, show up here first." : "Shops move between tabs as creators send drafts and post."}
                 action={{ label: "See all shops", onClick: () => setSelected(4) }}
               />
             )}

@@ -975,8 +975,10 @@ export const organismsEntries: RegistryEntry[] = [
     description: "One approved shop from the brand's side — the My Shops card geometry with the creator up top, a what's-next line, and Review proof / Message / Receipt actions.",
     variants: [
       { name: "Proof to review", preview: <BrandShopCardDemo shopIndex={0} /> },
-      { name: "Overdue", preview: <BrandShopCardDemo shopIndex={2} /> },
-      { name: "Access active", preview: <BrandShopCardDemo shopIndex={3} /> },
+      { name: "Draft to review", preview: <BrandShopCardDemo shopIndex={2} /> },
+      { name: "Awaiting draft", preview: <BrandShopCardDemo shopIndex={1} /> },
+      { name: "Overdue", preview: <BrandShopCardDemo shopIndex={4} /> },
+      { name: "Access active", preview: <BrandShopCardDemo shopIndex={5} /> },
     ],
   },
   {

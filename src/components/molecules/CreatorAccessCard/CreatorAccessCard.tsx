@@ -47,27 +47,23 @@ export default function CreatorAccessCard({ brand, product, deadline, access }: 
   }
 
   return (
-    <section aria-labelledby="creator-access-heading" className="rounded-2xl border border-neutral-200 bg-white p-4 text-left sm:p-5">
-      <div className="flex items-start gap-3">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#A3FF38]">
-          <KeyIcon aria-hidden="true" className="size-3.5 text-black" />
-        </span>
-        <div className="min-w-0">
-          <h2 id="creator-access-heading" className="text-base font-semibold text-neutral-950">
-            Creator access
-          </h2>
-          <p className="mt-0.5 text-[13px] leading-5 text-neutral-500">
-            {brand} unlocked {product} so you can make your post
-            {deadline ? (
-              <>
-                . It lasts until your post is due on <span className="tabular-nums">{deadline}</span>.
-              </>
-            ) : (
-              "."
-            )}
-          </p>
-        </div>
+    <section aria-labelledby="creator-access-heading" className="rounded-[14px] border border-neutral-200 bg-white p-5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex items-center gap-2">
+        <KeyIcon aria-hidden="true" className="size-5 shrink-0 text-neutral-950" strokeWidth={1.8} />
+        <h2 id="creator-access-heading" className="text-base font-semibold text-neutral-950">
+          Creator access
+        </h2>
       </div>
+      <p className="mt-1.5 text-[13px] leading-5 text-pretty text-neutral-500">
+        {brand} {brand === product ? "gave you access" : `unlocked ${product}`} so you can make your post
+        {deadline ? (
+          <>
+            . It lasts until your post is due on <span className="tabular-nums">{deadline}</span>.
+          </>
+        ) : (
+          "."
+        )}
+      </p>
 
       {access.value ? (
         <div className="mt-4 flex items-center gap-2 rounded-xl bg-neutral-50 py-1.5 pr-1.5 pl-3.5">

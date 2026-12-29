@@ -1,19 +1,17 @@
 "use client";
 
-import { ArrowPathIcon, CalendarIcon, ChatBubbleLeftEllipsisIcon, DocumentTextIcon, LinkIcon } from "@heroicons/react/24/outline";
-import { AnimatePresence } from "framer-motion";
+import { CalendarIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { resolveContentType } from "@/lib/content-types";
 import type { CreatorShop, ShopState } from "@/lib/mock-creator";
-import { creatorStore, useShops } from "@/lib/store/creator-store";
+import { useShops } from "@/lib/store/creator-store";
 import { EmptyState } from "@/components/molecules/EmptyState";
 import BrandLogo from "@/components/atoms/BrandLogo/BrandLogo";
 import Badge from "@/components/atoms/Badge/Badge";
 import Button from "@/components/atoms/Button/Button";
 import { EmptyBag } from "@/components/atoms/EmptyBag";
-import CampaignChoiceModal from "@/components/organisms/CampaignChoiceModal";
-import { ProofOfPaymentModal } from "@/components/organisms/ProofOfPaymentModal";
 import ShopStateBadge from "@/components/molecules/ShopStateBadge/ShopStateBadge";
 import { CreatorShell } from "@/components/templates/CreatorShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -40,11 +38,12 @@ function nextStep(shop: CreatorShop) {
   const { platform } = resolveContentType(shop.tier);
   switch (shop.state) {
     case "approved":
-      return shop.creatorAccess ? "Your creator access is ready. Make your post, then upload the draft." : `Upload your draft for ${shop.brand} to approve.`;
+      if (shop.brandNote) return `${shop.brand} asked for changes to your draft.`;
+      return shop.creatorAccess ? "Your creator access is ready. Make your post, then send the draft." : `Make your post, then send ${shop.brand} the draft.`;
     case "draft":
       return `${shop.brand} is reviewing your draft.`;
     case "ready":
-      return `Post it on ${platform} by ${shop.deadline}, then add your proof of payment.`;
+      return shop.brandNote ? `${shop.brand} sent your post back.` : `Post it on ${platform} by ${shop.deadline}, then add your post.`;
     case "posted":
       return `${shop.brand} is checking your post.`;
     default:
@@ -52,23 +51,29 @@ function nextStep(shop: CreatorShop) {
   }
 }
 
-function ShopCard({ shop, onViewCampaign, onAddProof }: { shop: CreatorShop; onViewCampaign: (shop: CreatorShop) => void; onAddProof: (shop: CreatorShop) => void }) {
+/** What the card's button says. It always opens the shop, where the next step is. */
+const ACTIONS: Partial<Record<ShopState, string>> = { approved: "Send your draft", ready: "Add your post", active: "View access", expired: "Shop again" };
+
+function ShopCard({ shop }: { shop: CreatorShop }) {
   const router = useRouter();
-  const action = shop.state === "approved" ? "View campaign" : shop.state === "ready" ? "Add proof of payment" : shop.state === "expired" ? "Shop again" : shop.state === "active" ? "View campaign" : "Open thread";
-  const actionHref = shop.state === "expired" ? "/explore" : shop.state === "active" ? `/shops/${shop.id}/access` : "/messages";
-  const actionIcon = shop.state === "expired" ? <ArrowPathIcon className="size-3.5" /> : shop.state === "active" ? <DocumentTextIcon className="size-3.5" /> : shop.state === "ready" ? <LinkIcon className="size-3.5" /> : <ChatBubbleLeftEllipsisIcon className="size-3.5" />;
+  const href = `/shops/${shop.id}`;
   const deliverable = getDeliverableTag(shop.tier);
   const step = nextStep(shop);
 
   return (
-    <article className="flex min-h-[260px] flex-col rounded-[20px] border border-neutral-200 bg-white p-4">
+    <article className="relative flex min-h-[260px] flex-col rounded-[20px] border border-neutral-200 bg-white p-4 transition-colors duration-150 hover:border-neutral-300">
       <div className="flex items-start justify-between gap-3">
         <BrandLogo slug={shop.listingSlug} name={shop.brand} />
-        <ShopStateBadge state={shop.state} />
+        <ShopStateBadge state={shop.state} sentBack={shop.brandNote !== undefined} />
       </div>
 
       <div className="mt-auto pt-5">
-        <h2 className="text-[16px] leading-snug font-semibold tracking-[-0.025em] text-neutral-950">{shop.product}</h2>
+        <h2 className="text-[16px] leading-snug font-semibold tracking-[-0.025em] text-neutral-950">
+          {/* Stretches over the card, so clicking anywhere on it opens the shop. */}
+          <Link href={href} className="after:absolute after:inset-0 after:rounded-[20px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-neutral-900 focus-visible:after:ring-offset-2">
+            {shop.product}
+          </Link>
+        </h2>
         <p className="mt-2 line-clamp-2 text-[13px] leading-[1.55] text-neutral-500">{shop.description}</p>
         {step ? <p className="mt-3 text-[13px] leading-5 font-medium text-neutral-950">{step}</p> : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -85,24 +90,22 @@ function ShopCard({ shop, onViewCampaign, onAddProof }: { shop: CreatorShop; onV
         <Button
           variant="premium"
           size="sm"
-          iconLeft={actionIcon}
-          onClick={() => (shop.state === "approved" ? onViewCampaign(shop) : shop.state === "ready" ? onAddProof(shop) : router.push(actionHref))}
+          className="relative z-10"
+          onClick={() => router.push(href)}
           style={{ borderRadius: "8px", padding: "8px 14px", fontWeight: 500, letterSpacing: "normal" }}
         >
-          {action}
+          {shop.state === "approved" && shop.brandNote ? "Update your draft" : ACTIONS[shop.state] ?? "View shop"}
         </Button>
       </div>
     </article>
   );
 }
+
 export default function MyShopsPage() {
-  const router = useRouter();
   const [selected, setSelected] = useState(0);
-  const [campaignShop, setCampaignShop] = useState<CreatorShop | null>(null);
-  const [proofShop, setProofShop] = useState<CreatorShop | null>(null);
   const allShops = useShops();
   const filter = filters[selected];
   const shops = allShops.filter(shop => filter.states.includes(shop.state));
 
-  return <CreatorShell><div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12"><div><h1 className="text-4xl font-bold tracking-tight">My Shops</h1><p className="mt-2 text-sm text-neutral-500">Everything you&apos;ve shopped, in one place.</p></div><Tabs value={String(selected)} onValueChange={value => setSelected(Number(value))} className="mt-9"><TabsList>{filters.map((filter, index) => <TabsTrigger key={filter.label} value={String(index)}>{filter.label}<span className="ml-1.5 text-xs font-medium">{allShops.filter(shop => filter.states.includes(shop.state)).length}</span></TabsTrigger>)}</TabsList><TabsContent value={String(selected)} className="mt-7"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{shops.map(shop => <ShopCard key={shop.id} shop={shop} onViewCampaign={setCampaignShop} onAddProof={setProofShop} />)}</div>{shops.length === 0 ? (allShops.length === 0 ? <EmptyState illustration={<EmptyBag />} title="No shops yet" description="Check out your cart and each product becomes a shop here, waiting on the brand." action={{ label: "Browse the shop", href: "/explore" }} secondaryAction={{ label: "View cart", href: "/cart" }} /> : <EmptyState illustration={<EmptyBag />} title={`No ${filter.label.toLowerCase()} shops`} description="Shops move between tabs as brands respond. Check back soon." action={{ label: "See all shops", onClick: () => setSelected(0) }} />) : null}</TabsContent></Tabs></div><AnimatePresence>{campaignShop ? <CampaignChoiceModal key="campaign" shop={campaignShop} onClose={() => setCampaignShop(null)} onChat={() => router.push("/messages")} onPayWithPost={() => router.push(`/post-builder/${campaignShop.id}`)} /> : null}{proofShop ? <ProofOfPaymentModal key="proof" shop={proofShop} onClose={() => setProofShop(null)} onSubmit={() => { creatorStore.setShopState(proofShop.id, "posted"); setProofShop(null); }} /> : null}</AnimatePresence></CreatorShell>;
+  return <CreatorShell><div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12"><div><h1 className="text-4xl font-bold tracking-tight">My Shops</h1><p className="mt-2 text-sm text-neutral-500">Everything you&apos;ve shopped, in one place.</p></div><Tabs value={String(selected)} onValueChange={value => setSelected(Number(value))} className="mt-9"><TabsList>{filters.map((filter, index) => <TabsTrigger key={filter.label} value={String(index)}>{filter.label}<span className="ml-1.5 text-xs font-medium">{allShops.filter(shop => filter.states.includes(shop.state)).length}</span></TabsTrigger>)}</TabsList><TabsContent value={String(selected)} className="mt-7"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{shops.map(shop => <ShopCard key={shop.id} shop={shop} />)}</div>{shops.length === 0 ? (allShops.length === 0 ? <EmptyState illustration={<EmptyBag />} title="No shops yet" description="Check out your cart and each product becomes a shop here, waiting on the brand." action={{ label: "Browse the shop", href: "/explore" }} secondaryAction={{ label: "View cart", href: "/cart" }} /> : <EmptyState illustration={<EmptyBag />} title={`No ${filter.label.toLowerCase()} shops`} description="Shops move between tabs as brands respond. Check back soon." action={{ label: "See all shops", onClick: () => setSelected(0) }} />) : null}</TabsContent></Tabs></div></CreatorShell>;
 }

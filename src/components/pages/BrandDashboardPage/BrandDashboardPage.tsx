@@ -34,12 +34,12 @@ const FILTERS: { label: string; statuses: ProductPageStatus[] }[] = [
 /** The counts behind the attention row. Details live on the screen each card opens. */
 function attentionStats(shops: BrandShop[]): AttentionStat[] {
   const count = (state: BrandShop["state"]) => shops.filter((shop) => shop.state === state).length;
-  const posted = count("posted");
+  const toReview = count("draft") + count("posted");
   const overdue = count("overdue");
-  const inFlight = posted + overdue + count("approved") + count("active");
+  const inFlight = toReview + overdue + count("approved") + count("ready") + count("active");
 
   return [
-    { label: "Proof to review", value: posted, href: "/brand/shops" },
+    { label: "Posts to review", value: toReview, href: "/brand/shops" },
     { label: "Shops in progress", value: inFlight, href: "/brand/shops" },
     { label: "Overdue posts", value: overdue, href: "/brand/shops", tone: "alert" },
   ];

@@ -40,7 +40,7 @@ export default function MessagesPage({ threads: allThreads = mockThreads, shell:
   // What you've sent this session, kept per thread so switching conversations doesn't carry it along.
   const [sentByThread, setSentByThread] = useState<Record<string, ChatMessage[]>>({});
   // Below lg the inbox and the conversation are separate screens; this tracks which one is showing.
-  const [mobileView, setMobileView] = useState<"list" | "thread">("list");
+  const [mobileView, setMobileView] = useState<"list" | "thread">(initialThreadId && firstId === initialThreadId ? "thread" : "list");
   // Read state you've set this session, by opening a thread or from its menu; anything missing keeps the thread's own.
   const [unreadById, setUnreadById] = useState<Record<string, boolean>>(firstId ? { [firstId]: false } : {});
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
@@ -60,7 +60,7 @@ export default function MessagesPage({ threads: allThreads = mockThreads, shell:
     const needle = query.trim().toLowerCase();
     return threads.flatMap((thread) => {
       const all = [...thread.messages, ...(sentByThread[thread.id] ?? [])];
-      const searchText = `${thread.name} ${thread.detail} ${all.map((m) => (m.content.type === "text" ? m.content.text : "")).join(" ")}`;
+      const searchText = `${thread.name} ${thread.detail} ${all.map((m) => (m.content.type === "text" ? m.content.text : m.content.type === "update" ? `${m.content.title} ${m.content.note ?? ""}` : "")).join(" ")}`;
       if (!searchText.toLowerCase().includes(needle)) return [];
       const last = all[all.length - 1];
       return [

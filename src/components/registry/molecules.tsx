@@ -53,7 +53,7 @@ export const moleculesEntries: RegistryEntry[] = [
   {
     name: "Creator access card",
     level: "molecules",
-    description: "What a creator makes the post with once approved, in the post builder and the campaign modal: the brand's creator access for products with no free plan (copyable code, instructions, lasts until the post is due), or a pointer to the free plan.",
+    description: "What a creator makes the post with once approved, on the deal page: the brand's creator access for products with no free plan (copyable code, instructions, lasts until the post is due), or a pointer to the free plan.",
     variants: [
       {
         name: "Promo code",
@@ -508,6 +508,17 @@ export const moleculesEntries: RegistryEntry[] = [
             meta="Paper · 10:45 AM"
             senderName="Paper"
             senderImage="/logos/paper.jpeg"
+          />
+        ),
+      },
+      {
+        name: "Deal update",
+        preview: (
+          <MessageBubble
+            content={{ type: "update", title: "Canva asked for changes", detail: "Canva Pro · TikTok", note: "Love the opening. Could you show the product a little earlier?", href: "/shops/canva", action: "View draft" }}
+            meta="Canva · 10:45 AM"
+            senderName="Canva"
+            senderImage="/logos/canva.jpg"
           />
         ),
       },

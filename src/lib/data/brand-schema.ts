@@ -4,7 +4,7 @@
  * signed-in brand leave out `brand_id` because row-level security scopes them.
  */
 
-import type { ISODateString } from "@/lib/data/schema";
+import type { DealUpdate, ISODateString, ShopDraft } from "@/lib/data/schema";
 import type { SocialPlatform } from "@/lib/socials";
 
 /** `draft` → `live` → `sold_out` → `closed`, with `paused` as a side state that remembers where it came from. */
@@ -104,11 +104,17 @@ export interface Pitch {
 }
 
 /**
- * `approved` → `posted` → `confirmed` → `active` → `expired`, with `overdue`, `incomplete` and
- * `under_review` as side states. Confirming proof releases access, so the brand UI moves a shop
+ * `approved` → `draft` → `ready` → `posted` → `confirmed` → `active` → `expired`, with `overdue`,
+ * `incomplete` and `under_review` as side states. The first three match the creator's side: making
+ * the draft, the brand reviewing it, cleared to post. Confirming proof releases access, so the brand UI moves a shop
  * straight from `posted` to `active`; `confirmed` stays in the type for the receipt pipeline.
  */
-export type BrandShopState = "approved" | "posted" | "confirmed" | "active" | "expired" | "overdue" | "incomplete" | "under_review";
+export type BrandShopState = "approved" | "draft" | "ready" | "posted" | "confirmed" | "active" | "expired" | "overdue" | "incomplete" | "under_review";
+
+/** A draft as the brand gets it: what the creator wrote, plus the files. */
+export interface ReceivedDraft extends ShopDraft {
+  media: NonNullable<ShopDraft["media"]>;
+}
 
 /**
  * A protected deal, created when a pitch is approved. Table: `shops`.
@@ -126,6 +132,12 @@ export interface BrandShop {
   state: BrandShopState;
   approvedAt: ISODateString;
   deadline: ISODateString;
+  /** The draft the creator last sent. */
+  draft?: ReceivedDraft;
+  /** What the brand asked to change. Cleared when the creator sends the draft again. */
+  draftNote?: string;
+  /** Every decision made on this shop, oldest first. */
+  updates?: DealUpdate[];
   proofUrl?: string;
   /** Why the brand sent the proof back. Cleared when new proof arrives. */
   proofDeclineReason?: string;

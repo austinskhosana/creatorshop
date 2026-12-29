@@ -1,13 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ThreadAvatar } from "@/components/molecules/ThreadAvatar";
 
 export type MessageContent =
   | { type: "text"; text: string }
   | { type: "image"; src: string; alt?: string }
-  | { type: "gif"; src: string; alt?: string };
+  | { type: "gif"; src: string; alt?: string }
+  /** Something that happened on a deal, posted to the thread on its own. */
+  | { type: "update"; title: string; detail: string; note?: string; href: string; action: string };
 
 interface MessageBubbleProps {
   text?: string;
@@ -45,6 +48,22 @@ function MediaBubble({ content, outgoing, tail }: { content: MessageContent; out
         }
       >
         {content.text}
+      </div>
+    );
+  }
+
+  if (content.type === "update") {
+    return (
+      <div className={`w-80 max-w-full min-w-0 rounded-2xl ${tailClassName} border border-neutral-200 bg-white p-4 text-left`}>
+        <p className="text-sm leading-5 font-semibold text-neutral-950">{content.title}</p>
+        <p className="mt-0.5 text-xs leading-4 text-neutral-500">{content.detail}</p>
+        {content.note ? <p className="mt-3 text-sm leading-[1.55] whitespace-pre-line [overflow-wrap:anywhere] text-neutral-700">{content.note}</p> : null}
+        <Link
+          href={content.href}
+          className="mt-3.5 flex min-h-10 items-center justify-center rounded-lg border border-neutral-200 px-4 text-[13px] font-medium text-neutral-900 transition-[background-color,border-color] duration-150 hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+        >
+          {content.action}
+        </Link>
       </div>
     );
   }

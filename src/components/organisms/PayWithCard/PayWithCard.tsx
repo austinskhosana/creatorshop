@@ -3,70 +3,17 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
-import { ArrowTopRightOnSquareIcon, BanknotesIcon } from "@heroicons/react/24/outline";
 import { CheckIcon } from "@heroicons/react/24/solid";
 import Button from "@/components/atoms/Button/Button";
+import { CampaignBrief } from "@/components/molecules/CampaignBrief";
 import PaymentOptionRow from "@/components/molecules/PaymentOptionRow/PaymentOptionRow";
-import { getListingOffers } from "@/lib/listings/offers";
+import { CAMPAIGN_DAYS, formatAccess, getListingOffers } from "@/lib/listings/offers";
 import { creatorStore, useCartItem } from "@/lib/store/creator-store";
 import type { Listing } from "@/lib/listings/types";
 
 interface PayWithCardProps {
   listing: Listing;
   onAddToCart?: (offerId: string) => void;
-}
-
-function CampaignBrief({ listing }: { listing: Listing }) {
-  const softwareUrl = listing.websiteUrl ?? `/software/${listing.slug}`;
-
-  return (
-    <section aria-labelledby="campaign-brief-heading">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="campaign-brief-heading" className="flex items-center gap-2 text-[17px] leading-5 font-semibold tracking-[-0.02em] text-neutral-950">
-          <BanknotesIcon aria-hidden="true" className="h-[19px] w-[19px] text-neutral-600" strokeWidth={1.8} />
-          Campaign brief
-        </h2>
-        <a
-          href={softwareUrl}
-          target={listing.websiteUrl ? "_blank" : undefined}
-          rel={listing.websiteUrl ? "noreferrer" : undefined}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-[12px] font-medium text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-        >
-          Visit site
-          <ArrowTopRightOnSquareIcon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.8} />
-        </a>
-      </div>
-
-      <div aria-hidden="true" className="mt-5 h-px bg-neutral-200" />
-
-      <dl className="mt-5 space-y-4">
-        <div className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
-          <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">
-            Campaign goal
-          </dt>
-          <dd className="text-[14px] leading-6 font-normal tracking-[-0.01em] text-neutral-700">Show your audience how {listing.brandName} turns a design idea into a real, publishable website.</dd>
-        </div>
-        <div className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
-          <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">
-            Timeline
-          </dt>
-          <dd className="text-[14px] leading-6 font-medium tracking-[-0.01em] text-neutral-700">7 days</dd>
-        </div>
-        <div className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
-          <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">
-            Access
-          </dt>
-          <dd className="text-[14px] leading-6 font-medium tracking-[-0.01em] text-neutral-700">{listing.months} month{listing.months === 1 ? "" : "s"}</dd>
-        </div>
-        <div className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
-          <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">
-            Retail value
-          </dt>
-          <dd className="text-[14px] leading-6 font-medium tracking-[-0.01em] text-neutral-700">${listing.retailValue}</dd>
-        </div>
-      </dl>
-    </section>
-  );
 }
 
 function CartIcon() {
@@ -118,7 +65,14 @@ export default function PayWithCard({ listing, onAddToCart }: PayWithCardProps) 
 
   return (
     <div className="w-full rounded-[14px] border border-neutral-200 bg-white p-5 sm:p-[22px]">
-      <CampaignBrief listing={listing} />
+      <CampaignBrief
+        listing={listing}
+        rows={[
+          { label: "Timeline", value: `${CAMPAIGN_DAYS} days` },
+          { label: "Access", value: formatAccess(listing.months) },
+          { label: "Retail value", value: `$${listing.retailValue}` },
+        ]}
+      />
 
       <p className="mt-6 text-[11px] font-semibold tracking-[0.1em] text-neutral-400 uppercase">Pay with</p>
 

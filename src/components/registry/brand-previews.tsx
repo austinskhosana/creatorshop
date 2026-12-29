@@ -13,6 +13,8 @@ import { OutreachSettingsForm } from "@/components/organisms/OutreachSettingsFor
 import { PriceTierEditor, newTier, type PriceTierInput } from "@/components/organisms/PriceTierEditor";
 import { ProductPageCard } from "@/components/organisms/ProductPageCard";
 import { PriceTierPicker } from "@/components/molecules/PriceTierPicker";
+import { BrandDraftView } from "@/components/pages/BrandDraftPage";
+import type { BrandShop } from "@/lib/data/brand-schema";
 import { draftIntro } from "@/lib/intro-message";
 import { DEMO_ACCOUNT, DEMO_PRODUCTS, DEMO_SHOPS, SHOPPERS, getShopper } from "@/lib/mock-brand";
 
@@ -56,6 +58,12 @@ export function BrandShopCardDemo({ shopIndex }: { shopIndex: number }) {
       <BrandShopCard shop={shop} shopper={shopper} onReviewProof={noop} onViewReceipt={noop} onCloseShop={noop} />
     </div>
   );
+}
+
+/** One seeded draft, as the brand reviews it. `patch` puts it at another stage. */
+export function BrandDraftDemo({ shopIndex, patch }: { shopIndex: number; patch?: Partial<BrandShop> }) {
+  const shop = { ...DEMO_SHOPS[shopIndex], ...patch };
+  return <BrandDraftView account={DEMO_ACCOUNT} shop={shop} shopper={getShopper(shop.shopperId)!} product={DEMO_PRODUCTS.find((product) => product.id === shop.productId)} />;
 }
 
 export function ConfirmDialogDemo() {

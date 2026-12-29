@@ -1,4 +1,5 @@
 import type { MessageContent } from "@/components/molecules/MessageBubble";
+import { CANVA_NOTE } from "@/lib/mock-creator";
 
 /**
  * Fictional inbox for the /messages prototype. Brand names match the mock shops, but every
@@ -57,8 +58,7 @@ export const mockThreads: InboxThread[] = [
     messages: [
       { id: "c1", from: "you", day: "Mon", time: "9:05 AM", content: text("First draft is uploaded — it's a 30s walkthrough of Magic Resize.") },
       { id: "c2", from: "them", day: "Yesterday", time: "2:18 PM", content: text("Thanks! Really like the pacing in the first 10 seconds.") },
-      { id: "c3", from: "them", day: "Yesterday", time: "2:20 PM", content: text("Could you show the export step on screen instead of saying it? Otherwise good to go.") },
-      { id: "c4", from: "them", day: "Yesterday", time: "2:20 PM", content: text("We left feedback on your draft.") },
+      { id: "c3", from: "them", day: "Yesterday", time: "2:20 PM", content: { type: "update", title: "Canva asked for changes", detail: "Canva Pro · TikTok", note: CANVA_NOTE, href: "/shops/canva", action: "View draft" } },
     ],
   },
   {
@@ -97,9 +97,34 @@ export const mockThreads: InboxThread[] = [
   },
 ];
 
+/** When a stored event happened, in the thread's own day and time labels. */
+export function stamp(iso: string) {
+  const date = new Date(iso);
+  const today = date.toDateString() === new Date().toDateString();
+  return {
+    day: today ? "Today" : date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    time: date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+  };
+}
+
+/** Adds messages to the threads they belong to. Anyone without a thread yet gets a new one on top, latest first. */
+export function foldMessages(threads: InboxThread[], added: Map<string, ChatMessage[]>, newThread: (id: string) => Omit<InboxThread, "id" | "messages">): InboxThread[] {
+  const existing = threads.map((thread) => {
+    const messages = added.get(thread.id);
+    // Whatever they've just sent is news; whatever you sent isn't.
+    return messages ? { ...thread, unread: thread.unread || messages.at(-1)?.from === "them", messages: [...thread.messages, ...messages] } : thread;
+  });
+  const fresh = [...added.keys()]
+    .filter((id) => !threads.some((thread) => thread.id === id))
+    .reverse()
+    .map((id): InboxThread => ({ id, unread: added.get(id)!.at(-1)?.from === "them", ...newThread(id), messages: added.get(id)! }));
+  return [...fresh, ...existing];
+}
+
 /** One-line preview for the inbox row, prefixed with "You:" when you sent the last message. */
 export function previewFor(message: ChatMessage | undefined) {
   if (!message) return "No messages yet";
+  if (message.content.type === "update") return message.content.title;
   const body =
     message.content.type === "text" ? message.content.text : message.content.type === "gif" ? "Sent a GIF" : "Sent a photo";
   return message.from === "you" ? `You: ${body}` : body;

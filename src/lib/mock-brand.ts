@@ -1,4 +1,4 @@
-import type { BrandAccount, BrandShop, Pitch, ProductPage, Shopper } from "@/lib/data/brand-schema";
+import type { BrandAccount, BrandShop, Pitch, ProductPage, ReceivedDraft, Shopper } from "@/lib/data/brand-schema";
 
 /**
  * A fictional merchant for the brand-side prototype. "Fernpad" is invented, and every domain uses
@@ -231,6 +231,8 @@ export const DEMO_PITCHES: Pitch[] = [
   { id: "pitch-marcus-pro", productId: "fernpad-pro", tierId: "fernpad-pro--ig-carousel", shopperId: "marcus", status: "approved", createdAt: "2026-09-18T09:00:00.000Z" },
   { id: "pitch-jun-pro", productId: "fernpad-pro", tierId: "fernpad-pro--ig-reel", shopperId: "jun", status: "approved", createdAt: "2026-09-10T09:00:00.000Z" },
   { id: "pitch-sasha-ai", productId: "fernpad-ai", tierId: "fernpad-ai--x-thread", shopperId: "sasha", status: "approved", createdAt: "2026-09-26T09:00:00.000Z" },
+  { id: "pitch-kai-ai", productId: "fernpad-ai", tierId: "fernpad-ai--x-thread", shopperId: "kai", status: "approved", createdAt: "2026-09-24T09:00:00.000Z" },
+  { id: "pitch-diego-templates", productId: "fernpad-templates", tierId: "fernpad-templates--tiktok-video", shopperId: "diego", status: "approved", createdAt: "2026-09-21T09:00:00.000Z" },
   { id: "pitch-theo-sync", productId: "fernpad-sync", tierId: "fernpad-sync--ig-story", shopperId: "theo", status: "approved", createdAt: "2026-09-01T09:00:00.000Z" },
   { id: "pitch-jun-sync", productId: "fernpad-sync", tierId: "fernpad-sync--ig-story", shopperId: "jun", status: "approved", createdAt: "2026-09-02T09:00:00.000Z" },
   { id: "pitch-maya-sync", productId: "fernpad-sync", tierId: "fernpad-sync--ig-story", shopperId: "maya", status: "approved", createdAt: "2026-08-14T09:00:00.000Z" },
@@ -238,9 +240,36 @@ export const DEMO_PITCHES: Pitch[] = [
   { id: "pitch-priya-sync", productId: "fernpad-sync", tierId: "fernpad-sync--ig-story", shopperId: "priya", status: "declined", createdAt: "2026-08-16T09:00:00.000Z" },
 ];
 
+const KAI_DRAFT: ReceivedDraft = {
+  caption: "",
+  posts: [
+    "I stopped taking notes in meetings. Here's what I do instead 🧵 #ad",
+    "I hit record in @fernpad AI Notes and just listen. When the call ends I get a summary that's already linked to my other notes on the project.",
+    "The part that sold me: the audio never leaves my laptop. Transcription happens on the device.",
+    "I tried it on a mock planning call first. 40 minutes of talking turned into 6 clear to-dos.",
+  ],
+  brandTag: "",
+  link: "",
+  mediaCount: 0,
+  media: [],
+  sentAt: "2026-10-02T15:20:00.000Z",
+};
+
+const DIEGO_DRAFT: ReceivedDraft = {
+  caption: "I plan a whole week of videos from one template. This is the content calendar from @fernpad's Template Pack, set up in about five minutes. #ad #contentplanning",
+  posts: [],
+  brandTag: "",
+  link: "",
+  mediaCount: 1,
+  media: [{ id: "diego-video", url: "/videos/tiktok-sample.mp4", kind: "video" }],
+  sentAt: "2026-10-01T11:05:00.000Z",
+};
+
 export const DEMO_SHOPS: BrandShop[] = [
   { id: "shop-marcus-pro", pitchId: "pitch-marcus-pro", productId: "fernpad-pro", productName: "Fernpad Pro", tierName: "Instagram carousel", months: 3, retailValue: 36, shopperId: "marcus", state: "posted", approvedAt: "2026-09-20T09:00:00.000Z", deadline: "2026-10-04T09:00:00.000Z", proofUrl: "https://example.com/marcusvale/fernpad-carousel" },
   { id: "shop-sasha-ai", pitchId: "pitch-sasha-ai", productId: "fernpad-ai", productName: "Fernpad AI Notes", tierName: "X thread", months: 1, retailValue: 12, shopperId: "sasha", state: "approved", approvedAt: "2026-09-27T09:00:00.000Z", deadline: "2026-10-18T09:00:00.000Z" },
+  { id: "shop-diego-templates", pitchId: "pitch-diego-templates", productId: "fernpad-templates", productName: "Fernpad Template Pack", tierName: "TikTok video", months: 3, retailValue: 15, shopperId: "diego", state: "draft", approvedAt: "2026-09-23T09:00:00.000Z", deadline: "2026-10-07T09:00:00.000Z", draft: DIEGO_DRAFT },
+  { id: "shop-kai-ai", pitchId: "pitch-kai-ai", productId: "fernpad-ai", productName: "Fernpad AI Notes", tierName: "X thread", months: 1, retailValue: 12, shopperId: "kai", state: "draft", approvedAt: "2026-09-25T09:00:00.000Z", deadline: "2026-10-16T09:00:00.000Z", draft: KAI_DRAFT },
   { id: "shop-jun-pro", pitchId: "pitch-jun-pro", productId: "fernpad-pro", productName: "Fernpad Pro", tierName: "Instagram Reel", months: 6, retailValue: 72, shopperId: "jun", state: "overdue", approvedAt: "2026-09-12T09:00:00.000Z", deadline: "2026-09-26T09:00:00.000Z" },
   { id: "shop-theo-sync", pitchId: "pitch-theo-sync", productId: "fernpad-sync", productName: "Fernpad Sync", tierName: "Instagram Story", months: 1, retailValue: 8, shopperId: "theo", state: "active", approvedAt: "2026-09-02T09:00:00.000Z", deadline: "2026-09-09T09:00:00.000Z", proofUrl: "https://example.com/theobramm/sync-story", accessStart: "2026-09-08T09:00:00.000Z", accessEnd: "2026-10-08T09:00:00.000Z" },
   { id: "shop-jun-sync", pitchId: "pitch-jun-sync", productId: "fernpad-sync", productName: "Fernpad Sync", tierName: "Instagram Story", months: 1, retailValue: 8, shopperId: "jun", state: "active", approvedAt: "2026-09-03T09:00:00.000Z", deadline: "2026-09-10T09:00:00.000Z", proofUrl: "https://example.com/junpark/sync-story", accessStart: "2026-09-09T09:00:00.000Z", accessEnd: "2026-10-09T09:00:00.000Z" },

@@ -26,6 +26,9 @@ const LOGO_IMAGES: Record<string, string> = {
   fernpad: "/logos/fernpad.svg",
 };
 
+/** The logo file, for places that draw their own frame. */
+export const getBrandLogo = (slug: string): string | undefined => LOGO_IMAGES[slug];
+
 interface BrandLogoProps {
   slug: string;
   name: string;

@@ -1,4 +1,5 @@
 import { ListingDetailPage } from "@/components/pages/ListingDetailPage";
+import { DealPage } from "@/components/pages/DealPage";
 import { ExploreSoftwarePage } from "@/components/pages/ExploreSoftwarePage";
 import { MOCK_LISTINGS } from "@/lib/mock-listings";
 import { GenieIndexPage } from "@/components/pages/GenieIndexPage";
@@ -6,7 +7,13 @@ import { CartPage } from "@/components/pages/CartPage";
 import { MessagesPage } from "@/components/pages/MessagesPage";
 import { BrandAuthPage } from "@/components/pages/BrandAuthPage";
 import { NotFoundPage } from "@/components/pages/NotFoundPage";
+import { CREATOR_SHOPS } from "@/lib/mock-creator";
+import { BrandDraftDemo } from "./brand-previews";
+import type { Shop } from "@/lib/data/schema";
 import type { RegistryEntry } from "./types";
+
+/** A sample shop at a given stage, with nothing sent unless the stage says so. Its own id keeps previews from changing the creator's real shops. */
+const dealPreview = (key: string, patch: Partial<Shop>): Shop => ({ ...CREATOR_SHOPS.find((shop) => shop.id === "canva")!, id: `preview-${key}`, draft: undefined, brandNote: undefined, ...patch });
 
 export const pagesEntries: RegistryEntry[] = [
   {
@@ -63,6 +70,34 @@ export const pagesEntries: RegistryEntry[] = [
         name: "Multiple deliverables",
         preview: <ListingDetailPage listing={MOCK_LISTINGS[3]} />,
       },
+    ],
+  },
+  {
+    name: "Deal page",
+    level: "pages",
+    description: "One shop from approval to access, on the same layout as the brand's draft review. What just happened and what to do next come first, with the brief as plain text below. The draft sits alongside once there is one; before that, the brand's references do.",
+    fullBleed: true,
+    variants: [
+      { name: "Waiting on the brand", preview: <DealPage shop={dealPreview("pending", { state: "pending", deadline: undefined, creatorAccess: undefined })} /> },
+      { name: "Approved", preview: <DealPage shop={dealPreview("approved", {})} /> },
+      { name: "Approved, X thread", preview: <DealPage shop={dealPreview("thread", { tier: "X thread" })} /> },
+      { name: "Changes requested", preview: <DealPage shop={dealPreview("changes", { draft: CREATOR_SHOPS.find((shop) => shop.id === "higgsfield")!.draft, brandNote: "Love the opening. Could you show the product a little earlier?" })} /> },
+      { name: "Draft in review", preview: <DealPage shop={dealPreview("draft", { state: "draft", draft: { caption: "Three templates I use every week. #ad", posts: [], brandTag: "", link: "", mediaCount: 0, sentAt: "2026-09-28T09:00:00.000Z" } })} /> },
+      { name: "Draft approved", preview: <DealPage shop={dealPreview("ready", { state: "ready" })} /> },
+      { name: "Access ready", preview: <DealPage shop={dealPreview("active", { state: "active", accessEnd: "Jan 3, 2027" })} /> },
+    ],
+  },
+  {
+    name: "Brand draft review",
+    level: "pages",
+    description: "The creator's draft as it will look once posted, then its caption, what the brand asked for, and one decision: approve it, or say what to change. Only the decision gets a card, and it stays in reach on desktop. Shown without the app shell, which needs a signed-in brand.",
+    fullBleed: true,
+    variants: [
+      { name: "TikTok video", preview: <BrandDraftDemo shopIndex={2} /> },
+      { name: "X thread", preview: <BrandDraftDemo shopIndex={3} /> },
+      { name: "Changes requested", preview: <BrandDraftDemo shopIndex={2} patch={{ state: "approved", draftNote: "Could you show the template in the first 3 seconds?" }} /> },
+      { name: "Approved", preview: <BrandDraftDemo shopIndex={2} patch={{ state: "ready" }} /> },
+      { name: "Waiting for the draft", preview: <BrandDraftDemo shopIndex={1} /> },
     ],
   },
   {

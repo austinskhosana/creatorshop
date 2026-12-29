@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarIcon, ChatBubbleLeftEllipsisIcon, DocumentTextIcon, LinkIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { CalendarIcon, ChatBubbleLeftEllipsisIcon, DocumentTextIcon, EyeIcon, LinkIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Avatar from "@/components/atoms/Avatar/Avatar";
 import Badge from "@/components/atoms/Badge/Badge";
 import Button from "@/components/atoms/Button/Button";
 import { darkGradientButtonStyle } from "@/components/atoms/Button/darkGradientStyle";
 import PlatformIcon from "@/components/atoms/PlatformIcon/PlatformIcon";
 import { StatusPill } from "@/components/molecules/StatusPill";
-import { BRAND_SHOP_STATE, formatDate, formatMonths, formatUsd, relativeDays } from "@/lib/brand-format";
+import { brandShopStatus, formatDate, formatMonths, formatUsd, relativeDays } from "@/lib/brand-format";
 import type { BrandShop, Shopper } from "@/lib/data/brand-schema";
 
 interface BrandShopCardProps {
@@ -25,6 +25,12 @@ function nextStep(shop: BrandShop, shopper: Shopper) {
   const first = shopper.name.split(" ")[0];
   switch (shop.state) {
     case "approved":
+      return shop.draftNote
+        ? `You asked ${first} for changes. Still due ${formatDate(shop.deadline)}.`
+        : `${first} sends a draft first. The post is due ${formatDate(shop.deadline)}, ${relativeDays(shop.deadline)}.`;
+    case "draft":
+      return `${first} sent a draft. Check it before it goes live.`;
+    case "ready":
       return shop.proofDeclineReason
         ? `You sent proof back: “${shop.proofDeclineReason}” Still due ${formatDate(shop.deadline)}.`
         : `${first}'s post is due ${formatDate(shop.deadline)}, ${relativeDays(shop.deadline)}.`;
@@ -47,7 +53,7 @@ function nextStep(shop: BrandShop, shopper: Shopper) {
 
 /** A brand's view of one protected shop — same geometry as the creator's My Shops card. */
 export default function BrandShopCard({ shop, shopper, onReviewProof, onViewReceipt, onCloseShop }: BrandShopCardProps) {
-  const state = BRAND_SHOP_STATE[shop.state];
+  const state = brandShopStatus(shop);
   const step = nextStep(shop, shopper);
   const receipt = shop.state === "active" || shop.state === "expired" || shop.state === "confirmed";
 
@@ -81,7 +87,16 @@ export default function BrandShopCard({ shop, shopper, onReviewProof, onViewRece
           <p className="text-[15px] font-semibold tabular-nums text-neutral-900">{formatUsd(shop.retailValue)}</p>
           <p className="text-[11px] text-neutral-400">Retail value</p>
         </div>
-        {shop.state === "posted" ? (
+        {shop.state === "draft" ? (
+          <Link
+            href={`/brand/shops/${shop.id}`}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white transition-[filter,transform] duration-150 hover:brightness-125 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+            style={darkGradientButtonStyle}
+          >
+            <EyeIcon aria-hidden="true" className="size-3.5" />
+            Review draft
+          </Link>
+        ) : shop.state === "posted" ? (
           <Button variant="dark" size="sm" iconLeft={<LinkIcon className="size-3.5" />} onClick={() => onReviewProof(shop)} style={{ ...darkGradientButtonStyle, padding: "8px 14px" }}>
             Review proof
           </Button>
@@ -100,6 +115,11 @@ export default function BrandShopCard({ shop, shopper, onReviewProof, onViewRece
                 <XMarkIcon aria-hidden="true" className="size-3.5" />
                 Close shop
               </button>
+            ) : null}
+            {shop.state === "approved" || shop.state === "ready" ? (
+              <Link href={`/brand/shops/${shop.id}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-neutral-500 transition-[background-color,color,transform] duration-150 hover:bg-neutral-50 hover:text-neutral-900 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+                {shop.draft ? "View draft" : "View shop"}
+              </Link>
             ) : null}
             <Link
               href={`/brand/messages?thread=${shopper.id}`}

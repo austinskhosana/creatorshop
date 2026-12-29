@@ -16,6 +16,9 @@ const tone: Record<ShopState, StatusTone> = {
   withdrawn: "neutral",
 };
 
-export default function ShopStateBadge({ state }: { state: ShopState }) {
+/** `sentBack` is for a draft or post the brand returned with a note. */
+export default function ShopStateBadge({ state, sentBack = false }: { state: ShopState; sentBack?: boolean }) {
+  if (sentBack && state === "approved") return <StatusPill tone="waiting" label="Changes requested" />;
+  if (sentBack && state === "ready") return <StatusPill tone="waiting" label="Post sent back" />;
   return <StatusPill tone={tone[state]} label={copy[state]} />;
 }

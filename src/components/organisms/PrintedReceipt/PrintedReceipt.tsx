@@ -33,6 +33,8 @@ interface PrintedReceiptProps {
   reviewNote: string;
   backHref: string;
   backLabel?: string;
+  /** Runs alongside the link, for a receipt shown in place of the page it goes back to. */
+  onBack?: () => void;
 }
 
 const PROCESSING_MS = 1300;
@@ -58,6 +60,7 @@ export default function PrintedReceipt({
   reviewNote,
   backHref,
   backLabel = "Back to My Shops",
+  onBack,
 }: PrintedReceiptProps) {
   const reduceMotion = useReducedMotion();
   const [timedStage, setTimedStage] = useState<ReceiptPrinterStage>("processing");
@@ -82,6 +85,7 @@ export default function PrintedReceipt({
       <PixelTrail pixelSize={16} fadeDuration={500} delay={0} className="-z-10 motion-reduce:hidden" pixelClassName="bg-[#A3FF38]" />
       <Link
         href={backHref}
+        onClick={onBack}
         className="absolute top-5 left-5 z-10 inline-flex h-10 items-center gap-1.5 rounded-full border border-neutral-200 bg-white pr-4 pl-3 text-sm font-medium text-neutral-950 outline-none transition-[background-color,border-color,transform] duration-150 hover:bg-neutral-50 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 sm:top-8 sm:left-8"
       >
         <ChevronLeftIcon aria-hidden="true" className="size-4" strokeWidth={2} />

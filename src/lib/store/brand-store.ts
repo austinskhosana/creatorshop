@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { BrandAccount, BrandShop, BrandState, CreatorInvite, Pitch, ProductPage, ProductPageStatus } from "@/lib/data/brand-schema";
 import { DEMO_ACCOUNT, DEMO_PITCHES, DEMO_PRODUCTS, DEMO_SHOPS, SHOPPERS } from "@/lib/mock-brand";
 import { tierPlatform } from "@/lib/brand-format";
+import { logUpdate } from "@/lib/deal-updates";
 
 /**
  * The signed-in brand's account, product pages, pitches and shops — a stand-in for their Supabase
@@ -40,12 +41,31 @@ function migrateProduct(product: ProductPage): ProductPage {
   return { ...product, tiers: demo ? demo.tiers : onePlatform(product.tiers) };
 }
 
+/**
+ * Draft review arrived after v1 shipped. A shop whose proof was sent back used to return to
+ * `approved`; that now means "no draft yet", so it moves to `ready`.
+ */
+function migrateShop(shop: BrandShop): BrandShop {
+  return shop.state === "approved" && shop.proofDeclineReason ? { ...shop, state: "ready" } : shop;
+}
+
+/**
+ * The demo merchant's sample shops go back to where they started on every page load, so there's
+ * always a draft to review. Shops made by approving a shopper are kept.
+ */
+function withFreshSamples(saved: BrandState): BrandState {
+  if (saved.account?.slug !== DEMO_ACCOUNT.slug) return saved;
+  const without = <Row extends { id: string }>(rows: Row[], others: Row[]) => rows.filter((row) => !others.some((item) => item.id === row.id));
+  // Pitches added to the samples since this was saved come along, as the shops point at them.
+  return { ...saved, shops: [...without(saved.shops, DEMO_SHOPS), ...DEMO_SHOPS], pitches: [...saved.pitches, ...without(DEMO_PITCHES, saved.pitches)] };
+}
+
 function parse(raw: string | null): BrandState | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as BrandState;
     // Invites arrived after v1 shipped; older saved states simply have none yet.
-    return parsed?.version === 1 ? { ...parsed, invites: parsed.invites ?? [], products: parsed.products.map(migrateProduct) } : null;
+    return parsed?.version === 1 ? { ...parsed, invites: parsed.invites ?? [], products: parsed.products.map(migrateProduct), shops: parsed.shops.map(migrateShop) } : null;
   } catch {
     return null;
   }
@@ -55,7 +75,7 @@ function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
-    state = parse(window.localStorage.getItem(STORAGE_KEY)) ?? SIGNED_OUT;
+    state = withFreshSamples(parse(window.localStorage.getItem(STORAGE_KEY)) ?? SIGNED_OUT);
   } catch {
     // Storage can be blocked (private mode, sandboxed previews). Stay in memory.
   }
@@ -110,6 +130,11 @@ const addMonths = (iso: string, months: number) => {
   date.setMonth(date.getMonth() + months);
   return date.toISOString();
 };
+
+/** Changes a shop only while it's still in the state the action expects. */
+function patchShop(shopId: string, from: BrandShop["state"], patch: (shop: BrandShop) => Partial<BrandShop>) {
+  update((current) => ({ ...current, shops: current.shops.map((shop) => (shop.id === shopId && shop.state === from ? { ...shop, ...patch(shop) } : shop)) }));
+}
 
 /** Shops that hold a stock slot. A creator withdrawing after approval gives the slot back. */
 function usedStock(current: BrandState, productId: string) {
@@ -297,6 +322,16 @@ export const brandStore = {
     });
   },
 
+  /** Clears the creator to post. */
+  approveDraft(shopId: string) {
+    patchShop(shopId, "draft", (shop) => ({ state: "ready", draftNote: undefined, updates: logUpdate(shop.updates, "draft-approved") }));
+  },
+
+  /** Sends the draft back with a note, which also lands in the thread. The deadline stays where it was. */
+  requestDraftChanges(shopId: string, note: string) {
+    patchShop(shopId, "draft", (shop) => ({ state: "approved", draftNote: note, updates: logUpdate(shop.updates, "changes-requested", note) }));
+  },
+
   /** One callable confirm, so a social-API check can replace the manual tap later. Releases access. */
   confirmProof(shopId: string) {
     update((current) => ({
@@ -311,10 +346,7 @@ export const brandStore = {
 
   /** Sends proof back with a reason. The deadline stays where it was. */
   declineProof(shopId: string, reason: string) {
-    update((current) => ({
-      ...current,
-      shops: current.shops.map((shop) => (shop.id === shopId ? { ...shop, state: "approved", proofUrl: undefined, proofDeclineReason: reason } : shop)),
-    }));
+    patchShop(shopId, "posted", (shop) => ({ state: "ready", proofUrl: undefined, proofDeclineReason: reason, updates: logUpdate(shop.updates, "post-returned", reason) }));
   },
 
   /** Ends an overdue shop without releasing access. The note goes to the creator's thread. */

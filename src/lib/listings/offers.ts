@@ -31,3 +31,11 @@ export function resolveOffer(listingSlug: string, offerId: string) {
 export function formatAccess(months: number) {
   return `${months} month${months === 1 ? "" : "s"}`;
 }
+
+/** Days from approval to deliver the post. The same for every listing until brands set their own. */
+export const CAMPAIGN_DAYS = 7;
+
+/** Placeholder goal, until brands write their own on the product page. */
+export function campaignGoal(brandName: string) {
+  return `Show your audience how ${brandName} turns a design idea into a real, publishable website.`;
+}

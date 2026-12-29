@@ -2,7 +2,7 @@
 
 import { MessagesPage } from "@/components/pages/MessagesPage";
 import { BrandShell } from "@/components/templates/BrandShell";
-import { threadsFor, withInvites } from "@/lib/mock-brand-messages";
+import { threadsFor, withDealUpdates, withInvites } from "@/lib/mock-brand-messages";
 import { useBrandState } from "@/lib/store/brand-store";
 import { getShopper } from "@/lib/mock-brand";
 import type { InboxThread } from "@/lib/mock-messages";
@@ -13,13 +13,13 @@ const BRAND_EMPTY = {
 };
 
 /**
- * S1 for brands — one thread per creator. Swipe-mode invites land in the creator's thread.
+ * S1 for brands — one thread per creator. Swipe-mode invites and decisions on drafts land in the creator's thread.
  * Opening a creator without a thread yet starts an empty one, so "Message" from a profile or an
  * approval always lands somewhere.
  */
 export default function BrandMessagesPage({ threadId }: { threadId?: string }) {
   const state = useBrandState();
-  const brandThreads = withInvites(threadsFor(state.account), state);
+  const brandThreads = withDealUpdates(withInvites(threadsFor(state.account), state), state.shops);
   const shopper = threadId ? getShopper(threadId) : undefined;
   const threads: InboxThread[] =
     shopper && !brandThreads.some((thread) => thread.id === shopper.id)

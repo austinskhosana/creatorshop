@@ -85,7 +85,37 @@ export interface Shop {
    * the free plan is enough.
    */
   creatorAccess?: ShopCreatorAccess;
+  /** What the creator last sent for review. Files live in storage, so only their count is on the row. */
+  draft?: ShopDraft;
+  /** Why the brand sent a draft or a post link back. Cleared when the creator sends it again. */
+  brandNote?: string;
+  /** Every decision the brand has made on this shop, oldest first. */
+  updates?: DealUpdate[];
+  /** The live post the creator paid with. Unset for Stories, which are proven with a screenshot. */
+  proofUrl?: string;
   createdAt: ISODateString;
+}
+
+/** A brand's decision on a draft or a live post. It's kept after the note on the shop clears, and shows up in the thread. */
+export interface DealUpdate {
+  id: string;
+  kind: "changes-requested" | "draft-approved" | "post-returned";
+  note?: string;
+  at: ISODateString;
+}
+
+/** A draft post, made elsewhere and sent to the brand before it goes live. Which fields are used depends on the content type. */
+export interface ShopDraft {
+  caption: string;
+  /** The posts of an X thread, in order. */
+  posts: string[];
+  /** A Story's mention and link stickers. */
+  brandTag: string;
+  link: string;
+  mediaCount: number;
+  /** Where the files are. Unset for uploads until there's storage for them. */
+  media?: { id: string; url: string; kind: "image" | "video" }[];
+  sentAt: ISODateString;
 }
 
 export interface ShopCreatorAccess {

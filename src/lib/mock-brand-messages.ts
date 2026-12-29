@@ -1,8 +1,9 @@
 import type { MessageContent } from "@/components/molecules/MessageBubble";
-import type { BrandAccount, BrandState, CreatorInvite, ProductPage, Shopper } from "@/lib/data/brand-schema";
+import type { BrandAccount, BrandShop, BrandState, CreatorInvite, ProductPage, Shopper } from "@/lib/data/brand-schema";
 import { DEMO_ACCOUNT, getShopper } from "@/lib/mock-brand";
 import { campaignMessage, draftIntro, fillIntro } from "@/lib/intro-message";
-import type { ChatMessage, InboxThread } from "@/lib/mock-messages";
+import { updateContent } from "@/lib/deal-updates";
+import { foldMessages, stamp, type ChatMessage, type InboxThread } from "@/lib/mock-messages";
 
 /**
  * Fictional inbox for the brand-side /brand/messages prototype — one thread per creator, as Fernpad
@@ -79,15 +80,6 @@ export function threadsFor(account: BrandAccount | null) {
   return account?.slug === DEMO_ACCOUNT.slug ? brandThreads : brandThreads.filter((thread) => thread.participant === "team");
 }
 
-function stamp(iso: string) {
-  const date = new Date(iso);
-  const today = date.toDateString() === new Date().toDateString();
-  return {
-    day: today ? "Today" : date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-    time: date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
-  };
-}
-
 /** A right swipe's intro, exactly as the brand sent it, then the campaign that went with it. */
 export function inviteMessages(invite: CreatorInvite, shopper: Shopper, account: BrandAccount, product?: ProductPage): ChatMessage[] {
   const messages: ChatMessage[] = [
@@ -107,13 +99,22 @@ export function withInvites(threads: InboxThread[], { account, invites, products
     const product = products.find((item) => item.id === invite.productId);
     sent.set(shopper.id, [...(sent.get(shopper.id) ?? []), ...inviteMessages(invite, shopper, account, product)]);
   }
-  const existing = threads.map((thread) => (sent.has(thread.id) ? { ...thread, messages: [...thread.messages, ...sent.get(thread.id)!] } : thread));
-  const fresh = [...sent.keys()]
-    .filter((id) => !threads.some((thread) => thread.id === id))
-    .reverse()
-    .map((id): InboxThread => {
-      const shopper = getShopper(id)!;
-      return { id, participant: "brand", name: shopper.name, detail: `@${shopper.handle}`, image: shopper.avatar, messages: sent.get(id)! };
-    });
-  return [...fresh, ...existing];
+  return foldMessages(threads, sent, creatorThread);
+}
+
+/** Posts the brand's decisions on drafts and posts to each creator's thread, in the order they were made. */
+export function withDealUpdates(threads: InboxThread[], shops: BrandShop[]): InboxThread[] {
+  const decisions = shops.flatMap((shop) => (shop.updates ?? []).map((update) => ({ shop, update }))).sort((a, b) => a.update.at.localeCompare(b.update.at));
+  const sent = new Map<string, ChatMessage[]>();
+  for (const { shop, update } of decisions) {
+    if (!getShopper(shop.shopperId)) continue;
+    const content = updateContent(update, { who: "You", deal: `${shop.productName} · ${shop.tierName}`, href: `/brand/shops/${shop.id}` });
+    sent.set(shop.shopperId, [...(sent.get(shop.shopperId) ?? []), { id: update.id, from: "you", ...stamp(update.at), content }]);
+  }
+  return sent.size > 0 ? foldMessages(threads, sent, creatorThread) : threads;
+}
+
+function creatorThread(id: string): Omit<InboxThread, "id" | "messages"> {
+  const shopper = getShopper(id)!;
+  return { participant: "brand", name: shopper.name, detail: `@${shopper.handle}`, image: shopper.avatar };
 }

@@ -57,8 +57,8 @@ export default function AccessRevealPage({ shop }: { shop: CreatorShop }) {
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-80 w-full [mask-image:linear-gradient(to_top,rgba(0,0,0,0.6)_0%,rgba(0,0,0,0.3)_50%,transparent_100%)]"
         />
         <Link
-          href="/shops"
-          aria-label="Back to My Shops"
+          href={`/shops/${shop.id}`}
+          aria-label="Back to your shop"
           className="absolute top-5 left-5 z-10 grid size-10 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-950 outline-none transition-[background-color,border-color,transform] duration-150 hover:bg-neutral-50 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 sm:top-8 sm:left-8"
         >
           <ChevronLeftIcon aria-hidden="true" className="size-5" strokeWidth={2} />
@@ -85,7 +85,7 @@ export default function AccessRevealPage({ shop }: { shop: CreatorShop }) {
               <MeshGradientPanel radius={20} borderWidth={6} shaded={false} className="w-full p-1.5 text-left shadow-[0_20px_45px_-15px_rgba(0,0,0,0.18)]">
                 <div className="rounded-[14px] border border-neutral-200 bg-white p-5 text-neutral-950 sm:p-6">
                   <div className="flex items-center gap-3">
-                    <BrandLogo slug={shop.id} name={shop.brand} size={36} className="shrink-0" />
+                    <BrandLogo slug={shop.listingSlug} name={shop.brand} size={36} className="shrink-0" />
                     <div className="min-w-0">
                       <p className="text-[15px] font-semibold leading-snug">{shop.brand}</p>
                       <p className="mt-0.5 text-[13px] leading-4 text-neutral-500">{shop.access.replace(/months$/, "month")} subscription</p>

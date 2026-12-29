@@ -1,6 +1,6 @@
 import type { StatusTone } from "@/components/molecules/StatusPill";
 import { CONTENT_TYPES, resolveContentType } from "@/lib/content-types";
-import type { AccessMethod, AccessMonths, BrandShopState, PriceTier, ProductPageStatus, Shopper } from "@/lib/data/brand-schema";
+import type { AccessMethod, AccessMonths, BrandShop, BrandShopState, PriceTier, ProductPageStatus, Shopper } from "@/lib/data/brand-schema";
 import { formatAudience, totalAudience } from "@/lib/mock-brand";
 import { socialProfileUrl } from "@/lib/socials";
 
@@ -15,7 +15,9 @@ export const PRODUCT_STATUS: Record<ProductPageStatus, { label: string; tone: St
 };
 
 export const BRAND_SHOP_STATE: Record<BrandShopState, { label: string; tone: StatusTone }> = {
-  approved: { label: "Awaiting post", tone: "waiting" },
+  approved: { label: "Awaiting draft", tone: "waiting" },
+  draft: { label: "Draft to review", tone: "progress" },
+  ready: { label: "Awaiting post", tone: "waiting" },
   posted: { label: "Proof to review", tone: "progress" },
   confirmed: { label: "Proof confirmed", tone: "success" },
   active: { label: "Access active", tone: "success" },
@@ -24,6 +26,13 @@ export const BRAND_SHOP_STATE: Record<BrandShopState, { label: string; tone: Sta
   incomplete: { label: "Incomplete", tone: "neutral" },
   under_review: { label: "Under review", tone: "danger" },
 };
+
+/** A shop's status, telling apart a creator who hasn't sent anything from one who was sent back. */
+export function brandShopStatus(shop: BrandShop): { label: string; tone: StatusTone } {
+  if (shop.state === "approved" && shop.draftNote) return { label: "Changes requested", tone: "waiting" };
+  if (shop.state === "ready" && shop.proofDeclineReason) return { label: "Post sent back", tone: "waiting" };
+  return BRAND_SHOP_STATE[shop.state];
+}
 
 export const ACCESS_METHODS: { value: AccessMethod; label: string; payloadLabel: string; placeholder: string }[] = [
   { value: "promo_code", label: "Promo code", payloadLabel: "Promo code", placeholder: "e.g. CREATORSHOP-PRO" },

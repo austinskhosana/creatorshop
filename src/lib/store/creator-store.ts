@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { CartItem, CreatorProfile, CreatorState, ListingOffer, Shop, ShopState } from "@/lib/data/schema";
-import { formatAccess, getListing, getListingOffers, resolveOffer } from "@/lib/listings/offers";
+import type { CartItem, CreatorProfile, CreatorState, ListingOffer, Shop, ShopDraft } from "@/lib/data/schema";
+import { CAMPAIGN_DAYS, formatAccess, getListing, getListingOffers, resolveOffer } from "@/lib/listings/offers";
 import { CREATOR, CREATOR_SHOPS } from "@/lib/mock-creator";
 import { GENIE_INDEX, toBrandKey } from "@/lib/mock-genie-index";
 import type { Listing } from "@/lib/listings/types";
@@ -8,7 +8,8 @@ import type { Listing } from "@/lib/listings/types";
 /**
  * The signed-in creator's profile, cart, wishes and shops — a stand-in for their Supabase rows.
  *
- * It persists to localStorage so the shell behaves like a real app across reloads. Every write
+ * It persists to localStorage so the shell behaves like a real app across reloads, except the sample
+ * shops, which start over (see withFreshSamples). Every write
  * goes through one of the `creatorStore` actions below; when Supabase lands, each action becomes
  * an insert/update/delete on the matching table and the hooks keep their shape.
  */
@@ -58,6 +59,15 @@ function withSeedProfile(profile: Partial<CreatorProfile> | undefined): CreatorP
   return RETIRED_AVATARS.includes(merged.avatar) ? { ...merged, avatar: SEED_PROFILE.avatar } : merged;
 }
 
+/**
+ * The sample shops go back to where they started on every page load, so each one always shows its
+ * step, starting with sending a first draft. Shops the creator checked out themselves are kept.
+ */
+function withFreshSamples(current: CreatorState): CreatorState {
+  const own = current.shops.filter((shop) => !CREATOR_SHOPS.some((sample) => sample.id === shop.id));
+  return { ...current, shops: [...own, ...CREATOR_SHOPS] };
+}
+
 function parse(raw: string | null): CreatorState | null {
   if (!raw) return null;
   try {
@@ -79,7 +89,7 @@ function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
-    state = parse(window.localStorage.getItem(STORAGE_KEY)) ?? SEED_STATE;
+    state = withFreshSamples(parse(window.localStorage.getItem(STORAGE_KEY)) ?? SEED_STATE);
   } catch {
     // Storage can be blocked (private mode, sandboxed previews). The seed still works in memory.
   }
@@ -130,6 +140,13 @@ function update(recipe: (current: CreatorState) => CreatorState) {
 }
 
 const now = () => new Date().toISOString();
+const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
+/** Deadlines are display strings until the backend sends real timestamps. */
+const shortDate = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+function patchShop(shopId: string, patch: (shop: Shop) => Partial<Shop>) {
+  update((current) => ({ ...current, shops: current.shops.map((shop) => (shop.id === shopId ? { ...shop, ...patch(shop) } : shop)) }));
+}
 
 export const creatorStore = {
   updateProfile(patch: Partial<CreatorProfile>) {
@@ -195,8 +212,14 @@ export const creatorStore = {
     return placed;
   },
 
-  setShopState(shopId: string, shopState: ShopState) {
-    update((current) => ({ ...current, shops: current.shops.map((shop) => (shop.id === shopId ? { ...shop, state: shopState } : shop)) }));
+  /** Sends a draft to the brand. It can be sent again after the brand asks for changes. */
+  sendDraft(shopId: string, draft: Omit<ShopDraft, "sentAt">) {
+    patchShop(shopId, () => ({ state: "draft", draft: { ...draft, sentAt: now() }, brandNote: undefined }));
+  },
+
+  /** Sends the live post for the brand to confirm. Stories have no link, so theirs is unset. */
+  sendProof(shopId: string, proofUrl?: string) {
+    patchShop(shopId, () => ({ state: "posted", proofUrl, brandNote: undefined }));
   },
 
   /** Puts the seed data back — handy while prototyping. */
@@ -266,4 +289,16 @@ export function useProfile() {
 
 export function useShops() {
   return useCreatorState().shops;
+}
+
+const subscribeNever = () => () => {};
+
+/**
+ * One shop by id. `ready` stays false until the client has read storage, so a shop created in this
+ * browser isn't mistaken for a missing one during the server-rendered first pass.
+ */
+export function useShop(shopId: string) {
+  const shops = useShops();
+  const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
+  return { ready, shop: shops.find((shop) => shop.id === shopId) };
 }
