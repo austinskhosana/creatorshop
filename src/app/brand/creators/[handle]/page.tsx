@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { BrandCreatorProfilePage } from "@/components/pages/BrandCreatorProfilePage";
+import { BrandCreatorProfilePage, BrandCreatorRoute } from "@/components/pages/BrandCreatorProfilePage";
 import { getShopperByHandle } from "@/lib/mock-brand";
 
 type Props = { params: Promise<{ handle: string }> };
@@ -13,6 +12,5 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const { handle } = await params;
   const shopper = getShopperByHandle(decodeURIComponent(handle));
-  if (!shopper) notFound();
-  return <BrandCreatorProfilePage shopper={shopper} />;
+  return shopper ? <BrandCreatorProfilePage shopper={shopper} /> : <BrandCreatorRoute handle={decodeURIComponent(handle)} />;
 }

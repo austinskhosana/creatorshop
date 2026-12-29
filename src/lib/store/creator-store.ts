@@ -1,9 +1,13 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { CartItem, CreatorProfile, CreatorState, ListingOffer, Shop, ShopDraft } from "@/lib/data/schema";
-import { CAMPAIGN_DAYS, formatAccess, getListing, getListingOffers, resolveOffer } from "@/lib/listings/offers";
+import type { AccessMonths, BrandShop, Pitch, PriceTier } from "@/lib/data/brand-schema";
+import type { CartItem, CreatorProfile, CreatorState, Shop, ShopDraft } from "@/lib/data/schema";
+import { formatAccess, getListingOffers, listingGoal } from "@/lib/listings/offers";
 import { CREATOR, CREATOR_SHOPS } from "@/lib/mock-creator";
 import { GENIE_INDEX, toBrandKey } from "@/lib/mock-genie-index";
-import type { Listing } from "@/lib/listings/types";
+import { MOCK_LISTINGS } from "@/lib/mock-listings";
+import { brandStore, useBrandState } from "@/lib/store/brand-store";
+import { withBrandSide } from "@/lib/store/deals";
+import { getCatalog, resolveOffer, useCatalog, type ResolvedOffer } from "@/lib/store/catalog";
 
 /**
  * The signed-in creator's profile, cart, wishes and shops — a stand-in for their Supabase rows.
@@ -17,7 +21,7 @@ import type { Listing } from "@/lib/listings/types";
 const STORAGE_KEY = "creatorshop:creator-state";
 
 function seedCartItem(listingSlug: string, addedAt: string): CartItem {
-  const listing = getListing(listingSlug);
+  const listing = MOCK_LISTINGS.find((item) => item.slug === listingSlug);
   const offerId = listing ? getListingOffers(listing)[0].id : "";
   return { listingSlug, offerId, addedAt };
 }
@@ -140,13 +144,14 @@ function update(recipe: (current: CreatorState) => CreatorState) {
 }
 
 const now = () => new Date().toISOString();
-const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
-/** Deadlines are display strings until the backend sends real timestamps. */
-const shortDate = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 function patchShop(shopId: string, patch: (shop: Shop) => Partial<Shop>) {
   update((current) => ({ ...current, shops: current.shops.map((shop) => (shop.id === shopId ? { ...shop, ...patch(shop) } : shop)) }));
 }
+
+export type ProofOfPost = Pick<BrandShop, "proofUrl" | "proofScreenshot">;
+
+const brandOf = (shopId: string) => getSnapshot().shops.find((shop) => shop.id === shopId)?.brandSlug;
 
 export const creatorStore = {
   updateProfile(patch: Partial<CreatorProfile>) {
@@ -186,40 +191,55 @@ export const creatorStore = {
     update((current) => ({ ...current, wishes: current.wishes.filter((wish) => wish.brandKey !== brandKey) }));
   },
 
-  /** Turns every cart item into a pending shop and empties the cart. Returns the new shops. */
+  /** Turns every cart item into a pending shop, sends each brand its request, and empties the cart. Returns the new shops. */
   checkout(): Shop[] {
     const current = getSnapshot();
     const createdAt = now();
+    const catalog = getCatalog();
+    const requests: { brandSlug: string; pitch: Pitch }[] = [];
     const placed = current.cart.flatMap((item): Shop[] => {
-      const resolved = resolveOffer(item.listingSlug, item.offerId);
+      const resolved = resolveOffer(catalog, item.listingSlug, item.offerId);
       if (!resolved) return [];
       const { listing, offer } = resolved;
+      const id = crypto.randomUUID();
+      if (listing.brandSlug && listing.productId) {
+        const tier: PriceTier = { id: offer.id, name: offer.label, months: offer.months as AccessMonths, retailValue: offer.retailValue };
+        requests.push({ brandSlug: listing.brandSlug, pitch: { id, productId: listing.productId, tierId: tier.id, tier, shopperId: CREATOR.id, status: "pending", createdAt } });
+      }
       return [{
-        id: crypto.randomUUID(),
+        id,
         listingSlug: listing.slug,
         offerId: offer.id,
+        brandSlug: listing.brandSlug,
         state: "pending",
         product: listing.title,
         brand: listing.brandName,
         description: listing.description,
+        brief: listingGoal(listing) || undefined,
         tier: offer.label,
-        value: listing.retailValue,
+        value: offer.retailValue,
         access: formatAccess(offer.months),
         createdAt,
       }];
     });
     commit({ ...current, cart: [], shops: [...placed, ...current.shops] });
+    for (const { brandSlug, pitch } of requests) brandStore.receivePitch(brandSlug, pitch);
     return placed;
   },
 
   /** Sends a draft to the brand. It can be sent again after the brand asks for changes. */
   sendDraft(shopId: string, draft: Omit<ShopDraft, "sentAt">) {
-    patchShop(shopId, () => ({ state: "draft", draft: { ...draft, sentAt: now() }, brandNote: undefined }));
+    const sent = { ...draft, sentAt: now() };
+    patchShop(shopId, () => ({ state: "draft", draft: sent, brandNote: undefined }));
+    const brandSlug = brandOf(shopId);
+    if (brandSlug) brandStore.receiveDraft(brandSlug, shopId, sent);
   },
 
-  /** Sends the live post for the brand to confirm. Stories have no link, so theirs is unset. */
-  sendProof(shopId: string, proofUrl?: string) {
+  /** Sends the live post for the brand to confirm. Stories have no link, so they send a screenshot. */
+  sendProof(shopId: string, { proofUrl, proofScreenshot }: ProofOfPost) {
     patchShop(shopId, () => ({ state: "posted", proofUrl, brandNote: undefined }));
+    const brandSlug = brandOf(shopId);
+    if (brandSlug) brandStore.receiveProof(brandSlug, shopId, { proofUrl, proofScreenshot });
   },
 
   /** Puts the seed data back — handy while prototyping. */
@@ -233,23 +253,22 @@ function useCreatorState() {
 }
 
 /** A cart item joined with the catalog rows it points at. */
-export interface CartLine {
+export interface CartLine extends ResolvedOffer {
   item: CartItem;
-  listing: Listing;
-  offer: ListingOffer;
 }
 
 export function useCart() {
   const { cart } = useCreatorState();
+  const catalog = useCatalog();
   const lines = useMemo(
     () =>
       cart.flatMap((item): CartLine[] => {
-        const resolved = resolveOffer(item.listingSlug, item.offerId);
+        const resolved = resolveOffer(catalog, item.listingSlug, item.offerId);
         return resolved ? [{ item, ...resolved }] : [];
       }),
-    [cart],
+    [cart, catalog],
   );
-  const total = lines.reduce((sum, line) => sum + line.listing.retailValue, 0);
+  const total = lines.reduce((sum, line) => sum + line.offer.retailValue, 0);
   return { lines, total, count: lines.length };
 }
 
@@ -287,8 +306,11 @@ export function useProfile() {
   return useCreatorState().profile;
 }
 
+/** The creator's shops, each where its brand has it (see `deals`). */
 export function useShops() {
-  return useCreatorState().shops;
+  const { shops } = useCreatorState();
+  const brands = useBrandState();
+  return useMemo(() => shops.map((shop) => withBrandSide(shop, brands)), [shops, brands]);
 }
 
 const subscribeNever = () => () => {};

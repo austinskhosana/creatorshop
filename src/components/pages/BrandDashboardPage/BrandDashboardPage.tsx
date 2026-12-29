@@ -20,8 +20,8 @@ import { StorefrontCard } from "@/components/organisms/StorefrontCard";
 import { BrandShell } from "@/components/templates/BrandShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandShop, Pitch, ProductPage, ProductPageStatus } from "@/lib/data/brand-schema";
-import { getShopper } from "@/lib/mock-brand";
 import { brandStore, useBrandState, usePendingPitches, useProductStats } from "@/lib/store/brand-store";
+import { useShopperLookup, type ShopperLookup } from "@/lib/store/shoppers";
 
 const FILTERS: { label: string; statuses: ProductPageStatus[] }[] = [
   { label: "All", statuses: ["live", "draft", "paused", "sold_out", "closed"] },
@@ -46,7 +46,7 @@ function attentionStats(shops: BrandShop[]): AttentionStat[] {
 }
 
 /** Waiting shoppers as faces, newest pitch first. */
-function waitingPeople(pending: Pitch[]) {
+function waitingPeople(pending: Pitch[], getShopper: ShopperLookup) {
   return [...pending]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((pitch) => getShopper(pitch.shopperId))
@@ -63,6 +63,7 @@ function Dashboard() {
   const { account, products, shops } = useBrandState();
   const stats = useProductStats();
   const pending = usePendingPitches();
+  const getShopper = useShopperLookup();
   const [selected, setSelected] = useState(0);
   const [flash, showFlash] = useFlash();
   // The target outlives the dialog so its copy doesn't change mid-exit.
@@ -82,7 +83,7 @@ function Dashboard() {
         label: "Copy link",
         icon: <LinkIcon className="size-4" />,
         onSelect: () => {
-          const url = `${window.location.origin}${storefrontHref}/${product.slug}`;
+          const url = `${window.location.origin}/software/${product.slug}`;
           navigator.clipboard?.writeText(url).then(
             () => showFlash({ message: "Product link copied." }),
             () => showFlash({ message: url }),
@@ -146,7 +147,7 @@ function Dashboard() {
 
       {products.length > 0 ? (
         <section aria-label="What needs attention" className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <ReviewQueueCard people={waitingPeople(pending)} href="/brand/review" emptyHref="/brand/creators" />
+          <ReviewQueueCard people={waitingPeople(pending, getShopper)} href="/brand/review" emptyHref="/brand/creators" />
           <AttentionStats stats={attentionStats(shops)} />
         </section>
       ) : null}
@@ -180,7 +181,7 @@ function Dashboard() {
                       product={product}
                       remaining={stats[product.id]?.remaining ?? product.stock}
                       pending={stats[product.id]?.pending ?? 0}
-                      href={`${storefrontHref}/${product.slug}`}
+                      href={`/software/${product.slug}`}
                       actions={actionsFor(product)}
                     />
                   ))}

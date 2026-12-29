@@ -85,51 +85,58 @@ export default function AccessRevealPage({ shop }: { shop: CreatorShop }) {
               <MeshGradientPanel radius={20} borderWidth={6} shaded={false} className="w-full p-1.5 text-left shadow-[0_20px_45px_-15px_rgba(0,0,0,0.18)]">
                 <div className="rounded-[14px] border border-neutral-200 bg-white p-5 text-neutral-950 sm:p-6">
                   <div className="flex items-center gap-3">
-                    <BrandLogo slug={shop.listingSlug} name={shop.brand} size={36} className="shrink-0" />
+                    <BrandLogo slug={shop.brandSlug ?? shop.listingSlug} name={shop.brand} size={36} className="shrink-0" />
                     <div className="min-w-0">
                       <p className="text-[15px] font-semibold leading-snug">{shop.brand}</p>
                       <p className="mt-0.5 text-[13px] leading-4 text-neutral-500">{shop.access.replace(/months$/, "month")} subscription</p>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={copyCode}
-                    className="group mt-5 flex w-full items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-left outline-none transition-[background-color,border-color,transform] duration-150 hover:bg-white active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
-                    aria-label="Copy access code"
-                  >
-                    <span className="min-w-0 font-mono text-[15px] leading-6 font-normal tracking-[0.05em] break-all text-neutral-950 sm:text-base">
-                      {codeSegments.map(({ part, delay }, index) => (
-                        <Fragment key={index}>
-                          {index > 0 && <span aria-hidden="true" className="text-neutral-300">-</span>}
-                          <TextScramble
-                            text={part}
-                            chars={SCRAMBLE_CHARS_ALPHANUMERIC}
-                            delay={delay}
-                            duration={260 + part.length * 55}
-                            scrambleDuration={220}
-                          />
-                        </Fragment>
-                      ))}
-                    </span>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-neutral-500">
-                      {copied ? <CheckIcon className="size-4 text-neutral-950" /> : <ClipboardDocumentIcon className="size-4" />}
-                      {copied ? "Copied" : "Copy"}
-                    </span>
-                  </button>
-                  <span className="sr-only" aria-live="polite">{copied ? "Access code copied" : ""}</span>
-                  <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs leading-4 text-neutral-400"><InformationCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />Copy your code first, then paste it during redemption.</p>
+                  {shop.accessCode ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={copyCode}
+                        className="group mt-5 flex w-full items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-left outline-none transition-[background-color,border-color,transform] duration-150 hover:bg-white active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
+                        aria-label="Copy access code"
+                      >
+                        <span className="min-w-0 font-mono text-[15px] leading-6 font-normal tracking-[0.05em] break-all text-neutral-950 sm:text-base">
+                          {codeSegments.map(({ part, delay }, index) => (
+                            <Fragment key={index}>
+                              {index > 0 && <span aria-hidden="true" className="text-neutral-300">-</span>}
+                              <TextScramble
+                                text={part}
+                                chars={SCRAMBLE_CHARS_ALPHANUMERIC}
+                                delay={delay}
+                                duration={260 + part.length * 55}
+                                scrambleDuration={220}
+                              />
+                            </Fragment>
+                          ))}
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-neutral-500">
+                          {copied ? <CheckIcon className="size-4 text-neutral-950" /> : <ClipboardDocumentIcon className="size-4" />}
+                          {copied ? "Copied" : "Copy"}
+                        </span>
+                      </button>
+                      <span className="sr-only" aria-live="polite">{copied ? "Access code copied" : ""}</span>
+                      <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs leading-4 text-neutral-400"><InformationCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />Copy your code first, then paste it during redemption.</p>
+                    </>
+                  ) : null}
+                  {shop.accessInstructions ? <p className="mt-5 text-sm leading-6 text-pretty whitespace-pre-line text-neutral-600">{shop.accessInstructions}</p> : null}
 
-                  <a href={shop.redemptionUrl} target="_blank" rel="noreferrer" className="mt-5 block">
-                    <Button
-                      fullWidth
-                      variant="dark"
-                      iconRight={<ArrowTopRightOnSquareIcon className="size-4" />}
-                      style={{ ...darkGradientButtonStyle, padding: "12px 16px" }}
-                    >
-                      Redeem with {shop.brand}
-                    </Button>
-                  </a>
+                  {shop.redemptionUrl ? (
+                    <a href={shop.redemptionUrl} target="_blank" rel="noreferrer" className="mt-5 block">
+                      <Button
+                        fullWidth
+                        variant="dark"
+                        iconRight={<ArrowTopRightOnSquareIcon className="size-4" />}
+                        style={{ ...darkGradientButtonStyle, padding: "12px 16px" }}
+                      >
+                        Redeem with {shop.brand}
+                      </Button>
+                    </a>
+                  ) : null}
                 </div>
               </MeshGradientPanel>
             </motion.div>

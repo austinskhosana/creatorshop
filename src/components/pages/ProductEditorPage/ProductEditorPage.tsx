@@ -14,16 +14,18 @@ import { PageHeader } from "@/components/molecules/PageHeader";
 import { RadioCard } from "@/components/molecules/RadioCard";
 import SelectableChip from "@/components/molecules/SelectableChip/SelectableChip";
 import { PriceTierEditor, newTier, retargetTiers, type PriceTierInput } from "@/components/organisms/PriceTierEditor";
-import { ProductPageCard } from "@/components/organisms/ProductPageCard";
+import ListingCard from "@/components/organisms/ListingCard/ListingCard";
 import { SellingReadiness, canPublish } from "@/components/organisms/SellingReadiness";
 import { BrandShell } from "@/components/templates/BrandShell";
 import { ACCESS_METHODS, TIER_PLATFORMS, productPlatform } from "@/lib/brand-format";
 import type { AccessMethod, AccessMonths, ProductPage } from "@/lib/data/brand-schema";
 import { brandStore, useBrandState, useProductStats } from "@/lib/store/brand-store";
+import { toListing } from "@/lib/listings/from-product";
 
 interface FormState {
   name: string;
   description: string;
+  goal: string;
   tiers: PriceTierInput[];
   accessMethod: AccessMethod;
   accessPayload: string;
@@ -42,6 +44,7 @@ function toForm(product?: ProductPage): FormState {
     return {
       name: "",
       description: "",
+      goal: "",
       tiers: [newTier()],
       accessMethod: "promo_code",
       accessPayload: "",
@@ -57,6 +60,7 @@ function toForm(product?: ProductPage): FormState {
   return {
     name: product.name,
     description: product.description,
+    goal: product.goal ?? "",
     tiers: product.tiers.map((tier) => ({ ...tier, retailValue: String(tier.retailValue) })),
     accessMethod: product.accessMethod,
     accessPayload: product.accessPayload,
@@ -84,7 +88,8 @@ function validate(form: FormState, publishing: boolean) {
   }
   const errors = {
     name: form.name.trim() ? undefined : "Name your product.",
-    description: !publishing || form.description.trim().length >= 40 ? undefined : "Describe the product and the content you want — at least a couple of sentences.",
+    description: !publishing || form.description.trim().length >= 40 ? undefined : "Say what the product does in at least 40 characters.",
+    goal: !publishing || form.goal.trim().length >= 20 ? undefined : "Say what you'd like to see in the post, in at least 20 characters.",
     stock: stock >= 1 && stock <= 500 ? undefined : "Set how many creator spots you have, from 1 to 500.",
     deadlineDays: deadline >= 3 && deadline <= 60 ? undefined : "Give creators between 3 and 60 days.",
     accessPayload: !publishing || !method.payloadLabel || form.accessPayload.trim() ? undefined : `Add the ${method.payloadLabel.toLowerCase()} creators receive.`,
@@ -146,6 +151,7 @@ function Editor({ productId }: { productId?: string }) {
       {
         name: form.name.trim(),
         description: form.description.trim(),
+        goal: form.goal.trim(),
         tiers: form.tiers.map((tier) => ({ ...tier, retailValue: Number(tier.retailValue), months: tier.months as AccessMonths })),
         accessMethod: form.accessMethod,
         accessPayload: method.payloadLabel ? form.accessPayload.trim() : "",
@@ -163,7 +169,7 @@ function Editor({ productId }: { productId?: string }) {
       { id: existing?.id, publish },
     );
     // Edits opened from the product page land back on it, so the change is visible where it was made.
-    router.push(existing ? `/store/${account!.slug}/${saved.slug}` : "/brand");
+    router.push(existing ? `/software/${saved.slug}` : "/brand");
   }
 
   // The preview reads the form as it is, so a half-filled tier still shows something sensible.
@@ -173,7 +179,7 @@ function Editor({ productId }: { productId?: string }) {
     status: existing?.status ?? "draft",
     createdAt: existing?.createdAt ?? "",
     name: form.name.trim() || "Your product",
-    description: form.description.trim() || "Describe what it is, the content you want, and any must-haves.",
+    description: form.description.trim() || "Describe what it is and what creators get.",
     tiers: form.tiers.map((tier) => ({ ...tier, retailValue: Number(tier.retailValue) || 0 })),
     accessMethod: form.accessMethod,
     accessPayload: "",
@@ -207,19 +213,30 @@ function Editor({ productId }: { productId?: string }) {
           }}
           className="min-w-0 space-y-4"
         >
-          <FormSection title="Product" description="Write it like a product description: what it is, the content you want in return, and any must-haves.">
+          <FormSection title="Product" description="What it is, and what you want in return. Creators read both on the product page.">
             <div className="space-y-4">
               <Input label="Product name" required value={form.name} onChange={(event) => set("name", event.target.value)} placeholder={`e.g. ${account.companyName} Pro`} error={shown.name} />
               <Textarea
                 label="Description"
-                rows={5}
+                rows={3}
                 maxLength={600}
                 maxChars={600}
                 currentLength={form.description.length}
                 value={form.description}
                 onChange={(event) => set("description", event.target.value)}
-                placeholder="What creators get, what you'd love to see in the post, and anything it must mention."
+                placeholder="What it does and what creators get."
                 error={shown.description}
+              />
+              <Textarea
+                label="Campaign goal"
+                rows={3}
+                maxLength={400}
+                maxChars={400}
+                currentLength={form.goal.length}
+                value={form.goal}
+                onChange={(event) => set("goal", event.target.value)}
+                placeholder="What the post should show, and anything it must mention."
+                error={shown.goal}
               />
             </div>
           </FormSection>
@@ -354,8 +371,11 @@ function Editor({ productId }: { productId?: string }) {
 
         <aside className="hidden lg:block">
           <div className="sticky top-8 space-y-4">
-            <p className="text-xs font-medium text-neutral-500">How creators see it</p>
-            <ProductPageCard product={preview} remaining={Math.max(0, preview.stock - used)} variant="storefront" />
+            <p className="text-xs font-medium text-neutral-500">In the shop</p>
+            {/* A picture of the card, so its links and button don't work here. */}
+            <div inert>
+              <ListingCard {...toListing(preview, account, preview.stock ? Math.max(0, preview.stock - used) : 1)} />
+            </div>
             <div className="space-y-2">
               <EditorActions isLive={Boolean(isLive)} publishable={publishable} onSave={save} />
             </div>

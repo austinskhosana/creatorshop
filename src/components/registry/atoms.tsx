@@ -10,6 +10,7 @@ import { PlatformIcon } from "@/components/atoms/PlatformIcon";
 import { LogoMark } from "@/components/atoms/LogoMark";
 import { Logo3D } from "@/components/atoms/Logo3D";
 import { PixelTrail } from "@/components/atoms/PixelTrail";
+import { EditProfileLink } from "@/components/atoms/EditProfileLink";
 import { MeshGradientPanel } from "@/components/atoms/MeshGradientPanel";
 import { Fire } from "@/components/atoms/Fire";
 import { AsciiFlame } from "@/components/atoms/AsciiFlame";
@@ -678,6 +679,12 @@ export const atomsEntries: RegistryEntry[] = [
         ),
       },
     ],
+  },
+  {
+    name: "Edit profile link",
+    level: "atoms",
+    description: "Takes a creator to their profile settings. Sits above their profile card, on their profile and at checkout.",
+    variants: [{ name: "Default", preview: <EditProfileLink /> }],
   },
   {
     name: "Mesh gradient panel",

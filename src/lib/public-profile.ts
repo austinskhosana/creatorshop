@@ -10,7 +10,7 @@ import { SOCIAL_PLATFORMS } from "@/lib/socials";
  */
 export function toPublicProfile(profile: CreatorProfile): Shopper {
   return {
-    id: profile.username,
+    id: CREATOR.id,
     name: profile.displayName,
     handle: profile.username,
     avatar: profile.avatar || undefined,

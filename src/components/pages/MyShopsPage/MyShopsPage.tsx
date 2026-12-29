@@ -63,7 +63,7 @@ function ShopCard({ shop }: { shop: CreatorShop }) {
   return (
     <article className="relative flex min-h-[260px] flex-col rounded-[20px] border border-neutral-200 bg-white p-4 transition-colors duration-150 hover:border-neutral-300">
       <div className="flex items-start justify-between gap-3">
-        <BrandLogo slug={shop.listingSlug} name={shop.brand} />
+        <BrandLogo slug={shop.brandSlug ?? shop.listingSlug} name={shop.brand} />
         <ShopStateBadge state={shop.state} sentBack={shop.brandNote !== undefined} />
       </div>
 

@@ -9,7 +9,7 @@ import { StoreSidebarCategoriesView } from "@/components/organisms/StoreSidebarC
 import PromoBanner from "@/components/organisms/PromoBanner/PromoBanner";
 import Pagination from "@/components/molecules/Pagination/Pagination";
 import { CATEGORY_LABELS, DEFAULT_EXPLORE_FILTERS, countListingsByCategory, filterListings, type ExploreFilters, type ExploreSort } from "@/lib/listings/explore";
-import type { Listing } from "@/lib/listings/types";
+import { useCatalog } from "@/lib/store/catalog";
 
 const PAGE_SIZE = 9;
 
@@ -55,11 +55,8 @@ function getFilters(searchParams: URLSearchParams): ExploreFilters {
   };
 }
 
-interface ExploreSoftwarePageProps {
-  listings: Listing[];
-}
-
-export default function ExploreSoftwarePage({ listings: allListings }: ExploreSoftwarePageProps) {
+export default function ExploreSoftwarePage() {
+  const allListings = useCatalog();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = getFilters(searchParams);

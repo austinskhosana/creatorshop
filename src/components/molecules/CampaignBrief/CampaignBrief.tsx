@@ -1,15 +1,16 @@
 import { ArrowTopRightOnSquareIcon, BanknotesIcon } from "@heroicons/react/24/outline";
-import { campaignGoal } from "@/lib/listings/offers";
+import { listingGoal } from "@/lib/listings/offers";
 import type { Listing } from "@/lib/listings/types";
 
 interface CampaignBriefProps {
-  listing: Pick<Listing, "slug" | "brandName" | "websiteUrl">;
+  listing: Pick<Listing, "slug" | "brandName" | "websiteUrl" | "goal">;
   /** The terms under the goal. They differ before and after a creator shops the listing. */
   rows: { label: string; value: string }[];
 }
 
 /** What the brand wants and what it's worth, on the product page and on every shop made from it. */
 export default function CampaignBrief({ listing, rows }: CampaignBriefProps) {
+  const goal = listingGoal(listing);
   const softwareUrl = listing.websiteUrl ?? `/software/${listing.slug}`;
 
   return (
@@ -33,10 +34,12 @@ export default function CampaignBrief({ listing, rows }: CampaignBriefProps) {
       <div aria-hidden="true" className="mt-5 h-px bg-neutral-200" />
 
       <dl className="mt-5 space-y-4">
-        <div className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
-          <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">Campaign goal</dt>
-          <dd className="text-[14px] leading-6 font-normal tracking-[-0.01em] text-neutral-700">{campaignGoal(listing.brandName)}</dd>
-        </div>
+        {goal ? (
+          <div className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
+            <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">Campaign goal</dt>
+            <dd className="min-w-0 text-[14px] leading-6 font-normal tracking-[-0.01em] whitespace-pre-line text-neutral-700">{goal}</dd>
+          </div>
+        ) : null}
         {rows.map((row) => (
           <div key={row.label} className="grid items-start gap-1.5 sm:grid-cols-[128px_1fr] sm:gap-3">
             <dt className="text-[11px] leading-5 font-semibold tracking-[0.1em] text-neutral-400 uppercase">{row.label}</dt>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppShell from "@/components/templates/AppShell/AppShell";
@@ -8,7 +9,8 @@ import ListingHeader from "@/components/organisms/ListingHeader/ListingHeader";
 import PayWithCard from "@/components/organisms/PayWithCard/PayWithCard";
 import CampaignReferences from "@/components/organisms/CampaignReferences/CampaignReferences";
 import { CATEGORY_LABELS } from "@/lib/listings/explore";
-import { MOCK_LISTINGS } from "@/lib/mock-listings";
+import { useCatalog } from "@/lib/store/catalog";
+import { cn } from "@/lib/utils";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -49,17 +51,21 @@ const CATEGORY_ICONS = {
 
 interface ListingDetailPageProps {
   listing: Listing;
+  /** Above the page, for the brand whose product it is. */
+  notice?: ReactNode;
 }
 
-export default function ListingDetailPage({ listing }: ListingDetailPageProps) {
+/** The one product page, for sample listings and brands' own products alike. */
+export default function ListingDetailPage({ listing, notice }: ListingDetailPageProps) {
   const router = useRouter();
+  const catalog = useCatalog();
   const categories = [
-    { id: "all", label: "All products", count: MOCK_LISTINGS.length },
+    { id: "all", label: "All products", count: catalog.length },
     ...CATEGORY_LABELS.map((label) => ({
       id: label,
       label,
       icon: CATEGORY_ICONS[label],
-      count: MOCK_LISTINGS.filter((item) => item.category === label).length,
+      count: catalog.filter((item) => item.category === label).length,
     })),
   ];
 
@@ -89,7 +95,8 @@ export default function ListingDetailPage({ listing }: ListingDetailPageProps) {
       }
     >
       <div className="h-full px-5 sm:px-8">
-        <div className="mx-auto grid min-h-full w-full max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(384px,484px)]">
+        <div className={cn("mx-auto grid min-h-full w-full max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(384px,484px)]", notice ? "grid-rows-[auto_1fr]" : undefined)}>
+          {notice ? <div className="pt-6 sm:pt-8 lg:col-span-2">{notice}</div> : null}
           <div className="min-w-0 py-6 sm:py-8 lg:pr-6">
             <Breadcrumb>
               <BreadcrumbList className="gap-2 text-[13px] text-neutral-400 sm:gap-2">
@@ -101,7 +108,7 @@ export default function ListingDetailPage({ listing }: ListingDetailPageProps) {
                 <BreadcrumbSeparator className="text-neutral-400" />
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild className="text-neutral-400 hover:text-neutral-600">
-                    <Link href="/explore">Software</Link>
+                    {listing.brandSlug ? <Link href={`/store/${listing.brandSlug}`}>{listing.brandName}</Link> : <Link href="/explore">Software</Link>}
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="text-neutral-400" />
@@ -113,7 +120,7 @@ export default function ListingDetailPage({ listing }: ListingDetailPageProps) {
 
             <div className="flex min-w-0 flex-col items-start gap-8 pt-16 pb-10">
               <ListingHeader
-                slug={listing.slug}
+                logoSlug={listing.brandSlug ?? listing.slug}
                 brandName={listing.brandName}
                 title={listing.title}
                 description={listing.description}

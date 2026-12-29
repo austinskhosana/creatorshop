@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { PencilSquareIcon } from "@heroicons/react/24/solid";
+import { EditProfileLink } from "@/components/atoms/EditProfileLink";
 import { ShopperReviewCard } from "@/components/organisms/ShopperReviewCard";
 import { CreatorShell } from "@/components/templates/CreatorShell";
 import { toPublicProfile } from "@/lib/public-profile";
@@ -17,13 +16,7 @@ export default function CreatorProfilePage() {
         <div className="flex min-h-[calc(100vh-3rem)] w-full items-center justify-center sm:min-h-[calc(100vh-4rem)]">
           <div className="w-full max-w-[34rem]">
             <div className="flex justify-end">
-              <Link
-                href="/settings"
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-900 transition-[background-color,border-color,transform] duration-150 hover:border-neutral-300 hover:bg-neutral-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-              >
-                <PencilSquareIcon aria-hidden="true" className="size-4" />
-                Edit profile
-              </Link>
+              <EditProfileLink />
             </div>
 
             <ShopperReviewCard shopper={profile} full titleAs="h1" className="mt-3" />

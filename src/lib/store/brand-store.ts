@@ -1,6 +1,8 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { BrandAccount, BrandShop, BrandState, CreatorInvite, Pitch, ProductPage, ProductPageStatus } from "@/lib/data/brand-schema";
-import { DEMO_ACCOUNT, DEMO_PITCHES, DEMO_PRODUCTS, DEMO_SHOPS, SHOPPERS } from "@/lib/mock-brand";
+import type { BrandAccount, BrandShop, BrandState, CreatorInvite, Pitch, ProductPage, ProductPageStatus, Storefront } from "@/lib/data/brand-schema";
+import type { ShopDraft } from "@/lib/data/schema";
+import { DEMO_ACCOUNT, DEMO_PITCHES, DEMO_PRODUCTS, DEMO_SHOPS } from "@/lib/mock-brand";
+import { MOCK_LISTINGS } from "@/lib/mock-listings";
 import { tierPlatform } from "@/lib/brand-format";
 import { logUpdate } from "@/lib/deal-updates";
 
@@ -31,14 +33,29 @@ function onePlatform<Tier extends { name: string }>(tiers: Tier[]): Tier[] {
   return tiers.filter((tier) => tierPlatform(tier.name) === platform);
 }
 
+/** A slug nothing else in the shop uses, since every product shares `/software/{slug}`. */
+function freeSlug(base: string, taken: string[]) {
+  let slug = base;
+  for (let n = 2; taken.includes(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+const SAMPLE_SLUGS = MOCK_LISTINGS.map((listing) => listing.slug);
+
 /**
- * Pages saved before the one-platform rule could mix platforms. Demo pages take the current demo
- * tiers; anything else keeps the tiers on its first platform.
+ * Brings pages saved by an older version up to date. They could mix platforms: demo pages take the
+ * current demo tiers, anything else keeps the tiers on its first platform. The goal used to be part
+ * of the description, so demo pages take both again. Slugs were only unique within one brand.
  */
 function migrateProduct(product: ProductPage): ProductPage {
-  if (onePlatform(product.tiers).length === product.tiers.length) return product;
   const demo = DEMO_PRODUCTS.find((item) => item.id === product.id);
-  return { ...product, tiers: demo ? demo.tiers : onePlatform(product.tiers) };
+  const mixed = onePlatform(product.tiers).length !== product.tiers.length;
+  return {
+    ...product,
+    slug: freeSlug(product.slug, SAMPLE_SLUGS),
+    ...(mixed ? { tiers: demo ? demo.tiers : onePlatform(product.tiers) } : {}),
+    ...(demo && product.goal === undefined ? { description: demo.description, goal: demo.goal } : {}),
+  };
 }
 
 /**
@@ -65,7 +82,7 @@ function parse(raw: string | null): BrandState | null {
   try {
     const parsed = JSON.parse(raw) as BrandState;
     // Invites arrived after v1 shipped; older saved states simply have none yet.
-    return parsed?.version === 1 ? { ...parsed, invites: parsed.invites ?? [], products: parsed.products.map(migrateProduct), shops: parsed.shops.map(migrateShop) } : null;
+    return parsed?.version === 1 ? { ...parsed, invites: parsed.invites ?? [], products: parsed.products.map(migrateProduct), shops: parsed.shops.map(migrateShop), others: parsed.others ?? [] } : null;
   } catch {
     return null;
   }
@@ -137,8 +154,42 @@ function patchShop(shopId: string, from: BrandShop["state"], patch: (shop: Brand
 }
 
 /** Shops that hold a stock slot. A creator withdrawing after approval gives the slot back. */
-function usedStock(current: BrandState, productId: string) {
+function usedStock(current: Pick<BrandState, "shops">, productId: string) {
   return current.shops.filter((shop) => shop.productId === productId && shop.state !== "incomplete").length;
+}
+
+/** Creator spots left on a product page. */
+export function remainingStock(product: ProductPage, shops: BrandShop[]) {
+  return Math.max(0, product.stock - usedStock({ shops }, product.id));
+}
+
+/** Every storefront except the given brand's, with whoever is signed in put away among them. */
+function storefrontsBesides(current: BrandState, brandSlug?: string): Storefront[] {
+  const { account, products, pitches, shops, invites, others = [] } = current;
+  const all = account ? [{ account, products, pitches, shops, invites }, ...others.filter((store) => store.account.slug !== account.slug)] : others;
+  return all.filter((store) => store.account.slug !== brandSlug);
+}
+
+const DEMO_STOREFRONT: Storefront = { account: DEMO_ACCOUNT, products: DEMO_PRODUCTS, pitches: DEMO_PITCHES, shops: DEMO_SHOPS, invites: [] };
+
+/** Every storefront in this browser. The sample merchant's is always open, signed in or not. */
+export function storefronts(current: BrandState): Storefront[] {
+  const open = storefrontsBesides(current);
+  return open.some((store) => store.account.slug === DEMO_ACCOUNT.slug) ? open : [...open, DEMO_STOREFRONT];
+}
+
+/** Changes one brand's rows, whether or not that brand is the one signed in. For what creators do on their side. */
+function updateStorefront(brandSlug: string, recipe: (store: Storefront) => Partial<Storefront>) {
+  update((current) => {
+    if (current.account?.slug === brandSlug) return { ...current, ...recipe({ ...current, account: current.account }) };
+    const store = storefronts(current).find((item) => item.account.slug === brandSlug);
+    return store ? { ...current, others: [...(current.others ?? []).filter((item) => item !== store), { ...store, ...recipe(store) }] } : current;
+  });
+}
+
+/** Changes the shop a creator's deal became, while it's still in the state the action expects. */
+function patchDeal(brandSlug: string, pitchId: string, from: BrandShop["state"], patch: Partial<BrandShop>) {
+  updateStorefront(brandSlug, (store) => ({ shops: store.shops.map((shop) => (shop.pitchId === pitchId && shop.state === from ? { ...shop, ...patch } : shop)) }));
 }
 
 export function slugify(value: string) {
@@ -155,21 +206,6 @@ export function emailMatchesWebsite(email: string, website: string) {
   return Boolean(emailDomain) && emailDomain === domainOf(website);
 }
 
-/**
- * Pretend creators found a freshly published page, so a new merchant can try reviewing end to end.
- * Every shopper is from the fictional mock roster. Goes away when real pitches arrive from the backend.
- */
-function simulatedPitches(product: ProductPage): Pitch[] {
-  return SHOPPERS.slice(0, 3).map((shopper, index) => ({
-    id: `pitch-${shopper.id}-${product.id}`,
-    productId: product.id,
-    tierId: product.tiers[index % product.tiers.length].id,
-    shopperId: shopper.id,
-    status: "pending",
-    createdAt: now(),
-  }));
-}
-
 export type OutreachSettings = Pick<BrandAccount, "introMessage" | "autoSendInvites" | "defaultInviteProductId">;
 
 export type ProductDraft = Omit<ProductPage, "id" | "slug" | "status" | "createdAt" | "pausedFrom" | "pausedForBilling">;
@@ -177,17 +213,37 @@ export type ProductDraft = Omit<ProductPage, "id" | "slug" | "status" | "created
 export const brandStore = {
   getState: getSnapshot,
 
-  signInDemo() {
-    commit(DEMO_STATE);
+  /**
+   * Opens the brand that signed up with this email. Any other email gets the sample merchant, back
+   * where it started, along with products added to it and what creators have sent it since.
+   */
+  signIn(email: string) {
+    const current = getSnapshot();
+    const known = storefronts(current).find((store) => store.account.workEmail.toLowerCase() === email.trim().toLowerCase());
+    if (known && known.account.slug !== DEMO_ACCOUNT.slug) {
+      commit({ version: 1, ...known, others: storefrontsBesides(current, known.account.slug) });
+      return;
+    }
+    const saved = storefronts(current).find((store) => store.account.slug === DEMO_ACCOUNT.slug)!;
+    const own = <Row extends { id: string }>(rows: Row[], samples: Row[]) => rows.filter((row) => !samples.some((sample) => sample.id === row.id));
+    commit({
+      ...DEMO_STATE,
+      products: [...own(saved.products, DEMO_PRODUCTS), ...DEMO_PRODUCTS],
+      pitches: [...DEMO_PITCHES, ...own(saved.pitches, DEMO_PITCHES)],
+      // Approving a sample shopper makes a shop, which goes back with them.
+      shops: [...own(saved.shops, DEMO_SHOPS).filter((shop) => !DEMO_PITCHES.some((pitch) => pitch.id === shop.pitchId)), ...DEMO_SHOPS],
+      others: storefrontsBesides(current, DEMO_ACCOUNT.slug),
+    });
   },
 
   /** A brand-new merchant: their account, nothing listed yet. */
   signUp(account: BrandAccount) {
-    commit({ ...SIGNED_OUT, account });
+    commit({ ...SIGNED_OUT, account, others: storefrontsBesides(getSnapshot(), account.slug) });
   },
 
+  /** The brand's products stay in the shop. */
   signOut() {
-    commit(SIGNED_OUT);
+    commit({ ...SIGNED_OUT, others: storefrontsBesides(getSnapshot()) });
   },
 
   updateAccount(patch: Partial<BrandAccount>) {
@@ -219,10 +275,9 @@ export const brandStore = {
     const draft = { ...input, tiers: onePlatform(input.tiers) };
     const current = getSnapshot();
     const existing = options.id ? current.products.find((product) => product.id === options.id) : undefined;
-    const baseSlug = slugify(draft.name) || "product";
-    const taken = new Set(current.products.filter((product) => product.id !== existing?.id).map((product) => product.slug));
-    let slug = baseSlug;
-    for (let n = 2; taken.has(slug); n++) slug = `${baseSlug}-${n}`;
+    const taken = [...current.products, ...(current.others ?? []).flatMap((store) => store.products), ...DEMO_PRODUCTS].filter((product) => product.id !== existing?.id);
+    // Once a page has been published its link is out there, so renaming it keeps the slug.
+    const slug = existing && existing.status !== "draft" ? existing.slug : freeSlug(slugify(draft.name) || "product", [...SAMPLE_SLUGS, ...taken.map((product) => product.slug)]);
 
     const status: ProductPageStatus = options.publish
       ? usedStock(current, existing?.id ?? "") >= draft.stock && existing ? "sold_out" : "live"
@@ -232,9 +287,7 @@ export const brandStore = {
       : { ...draft, id: crypto.randomUUID(), slug, status, createdAt: now() };
 
     const products = existing ? current.products.map((item) => (item.id === product.id ? product : item)) : [product, ...current.products];
-    const firstPublish = options.publish && !current.pitches.some((pitch) => pitch.productId === product.id);
-    const pitches = firstPublish ? [...current.pitches, ...simulatedPitches(product)] : current.pitches;
-    commit({ ...current, products, pitches });
+    commit({ ...current, products });
     return product;
   },
 
@@ -271,10 +324,10 @@ export const brandStore = {
   duplicateProduct(id: string) {
     const source = getSnapshot().products.find((product) => product.id === id);
     if (!source) return;
-    const { name, description, tiers, accessMethod, accessPayload, accessInstructions, creatorAccess, stock, deadlineDays } = source;
+    const { name, description, goal, tiers, accessMethod, accessPayload, accessInstructions, creatorAccess, stock, deadlineDays } = source;
     const copyId = crypto.randomUUID();
     brandStore.saveProduct(
-      { name: `${name} (copy)`, description, tiers: tiers.map((tier) => ({ ...tier, id: `${copyId}-${tier.id}` })), accessMethod, accessPayload, accessInstructions, creatorAccess, stock, deadlineDays },
+      { name: `${name} (copy)`, description, goal, tiers: tiers.map((tier) => ({ ...tier, id: `${copyId}-${tier.id}` })), accessMethod, accessPayload, accessInstructions, creatorAccess, stock, deadlineDays },
       { publish: false },
     );
   },
@@ -293,7 +346,7 @@ export const brandStore = {
         return { ...current, pitches: current.pitches.map((item) => (item.id === pitchId ? { ...item, status: "declined" } : item)) };
       }
 
-      const tier = product.tiers.find((item) => item.id === pitch.tierId) ?? product.tiers[0];
+      const tier = pitch.tier ?? product.tiers.find((item) => item.id === pitch.tierId) ?? product.tiers[0];
       const approvedAt = now();
       const shop: BrandShop = {
         id: crypto.randomUUID(),
@@ -346,7 +399,7 @@ export const brandStore = {
 
   /** Sends proof back with a reason. The deadline stays where it was. */
   declineProof(shopId: string, reason: string) {
-    patchShop(shopId, "posted", (shop) => ({ state: "ready", proofUrl: undefined, proofDeclineReason: reason, updates: logUpdate(shop.updates, "post-returned", reason) }));
+    patchShop(shopId, "posted", (shop) => ({ state: "ready", proofUrl: undefined, proofScreenshot: undefined, proofDeclineReason: reason, updates: logUpdate(shop.updates, "post-returned", reason) }));
   },
 
   /** Ends an overdue shop without releasing access. The note goes to the creator's thread. */
@@ -377,9 +430,32 @@ export const brandStore = {
     brandStore.updateAccount(settings);
   },
 
-  /** Puts back a snapshot — the review deck's undo. */
-  restore(snapshot: BrandState) {
-    commit(snapshot);
+  /**
+   * Takes back the last decision, using the state from just before it. Anything creators have sent
+   * since then stays.
+   */
+  undoDecision(pitchId: string, before: BrandState) {
+    update((current) => ({
+      ...current,
+      products: current.products.map((product) => (product.status === "sold_out" ? before.products.find((item) => item.id === product.id) ?? product : product)),
+      pitches: current.pitches.map((pitch) => before.pitches.find((item) => item.id === pitch.id) ?? pitch),
+      shops: current.shops.filter((shop) => shop.pitchId !== pitchId),
+    }));
+  },
+
+  /** A creator checked out. Their request waits in the brand's review queue. */
+  receivePitch(brandSlug: string, pitch: Pitch) {
+    updateStorefront(brandSlug, (store) => ({ pitches: [...store.pitches, pitch] }));
+  },
+
+  /** A creator sent a draft, or sent it again after changes. */
+  receiveDraft(brandSlug: string, pitchId: string, draft: ShopDraft) {
+    patchDeal(brandSlug, pitchId, "approved", { state: "draft", draft: { ...draft, media: draft.media ?? [] }, draftNote: undefined });
+  },
+
+  /** A creator posted. Stories come with a screenshot instead of a link. */
+  receiveProof(brandSlug: string, pitchId: string, proof: Pick<BrandShop, "proofUrl" | "proofScreenshot">) {
+    patchDeal(brandSlug, pitchId, "ready", { state: "posted", proofUrl: undefined, proofScreenshot: undefined, ...proof, proofDeclineReason: undefined });
   },
 };
 
@@ -413,7 +489,7 @@ export function useProductStats() {
     for (const product of products) {
       const productShops = shops.filter((shop) => shop.productId === product.id);
       stats[product.id] = {
-        remaining: Math.max(0, product.stock - productShops.filter((shop) => shop.state !== "incomplete").length),
+        remaining: remainingStock(product, shops),
         pending: pitches.filter((pitch) => pitch.productId === product.id && pitch.status === "pending").length,
         activeShops: productShops.filter((shop) => !["expired", "incomplete"].includes(shop.state)).length,
       };

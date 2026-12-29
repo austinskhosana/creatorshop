@@ -11,6 +11,7 @@ import { PromoBanner } from "@/components/organisms/PromoBanner";
 import { CuratedRow } from "@/components/organisms/CuratedRow";
 import { Sidebar } from "@/components/organisms/Sidebar";
 import { MOCK_LISTINGS } from "@/lib/mock-listings";
+import { toListing } from "@/lib/listings/from-product";
 import { CampaignCard } from "@/components/organisms/CampaignCard";
 import { SectionCard } from "@/components/organisms/SectionCard";
 import { KeyReveal } from "@/components/organisms/KeyReveal";
@@ -42,6 +43,7 @@ import { mockThreads } from "@/lib/mock-messages";
 import { MessageComposerDemo } from "@/components/organisms/MessageComposer";
 import { ThreadListDemo } from "@/components/organisms/ThreadList";
 import { ReceiptPrinterHeader, ReceiptPrinterMachine, ReceiptPrinterOutput, ReceiptPrinterPaper, ReceiptPrinterRoot, ReceiptPrinterScreen, ReceiptPrinterStatus } from "@/components/organisms/ReceiptPrinter";
+import { PitchPreview } from "@/components/organisms/PitchPreview";
 import { ProductPageCard } from "@/components/organisms/ProductPageCard";
 import { ShopperReviewCard } from "@/components/organisms/ShopperReviewCard";
 import { COVER_OPTIONS } from "@/lib/profile-covers";
@@ -204,7 +206,7 @@ export const organismsEntries: RegistryEntry[] = [
         name: "Default",
         preview: (
           <div className="w-full max-w-md">
-            <ListingHeader slug="paper" brandName="Paper" title="Paper Pro" description="An AI-native design canvas where what you draw is real HTML and CSS, not a proprietary file format." category="Design" />
+            <ListingHeader logoSlug="paper" brandName="Paper" title="Paper Pro" description="An AI-native design canvas where what you draw is real HTML and CSS, not a proprietary file format." category="Design" />
           </div>
         ),
       },
@@ -213,7 +215,7 @@ export const organismsEntries: RegistryEntry[] = [
   {
     name: "Pay with card",
     level: "organisms",
-    description: "Deliverable picker with per-option pricing, a spots-remaining meter, Add to cart / Save actions, and a shareable product link.",
+    description: "The campaign brief and the posts a creator can pay with. Access and retail value follow the option picked.",
     variants: [
       {
         name: "Default",
@@ -227,7 +229,7 @@ export const organismsEntries: RegistryEntry[] = [
         name: "Multiple options",
         preview: (
           <div className="w-full max-w-md">
-            <PayWithCard listing={MOCK_LISTINGS[3]} />
+            <PayWithCard listing={toListing(BRAND_DEMO_PRODUCTS[0], BRAND_DEMO_ACCOUNT, 10)} />
           </div>
         ),
       },
@@ -952,11 +954,11 @@ export const organismsEntries: RegistryEntry[] = [
   {
     name: "Product page card",
     level: "organisms",
-    description: "A brand's product page in the ListingCard geometry: status, price tiers, stock meter, retail value. Manage variant adds Review / Edit and an action menu; storefront variant is what creators see.",
+    description: "A brand's product page in the ListingCard geometry: status, price tiers, stock meter, retail value, Review and an action menu. Dashboard only; creators see the same product on a Listing card.",
     variants: [
-      { name: "Manage · live", preview: <ProductPageCardManageDemo /> },
-      { name: "Manage · draft", preview: <div className="w-80"><ProductPageCard product={BRAND_DEMO_PRODUCTS[4]} remaining={5} /></div> },
-      { name: "Storefront · sold out", preview: <div className="w-80"><ProductPageCard product={BRAND_DEMO_PRODUCTS[2]} remaining={0} variant="storefront" /></div> },
+      { name: "Live", preview: <ProductPageCardManageDemo /> },
+      { name: "Draft", preview: <div className="w-80"><ProductPageCard product={BRAND_DEMO_PRODUCTS[4]} remaining={5} /></div> },
+      { name: "Sold out", preview: <div className="w-80"><ProductPageCard product={BRAND_DEMO_PRODUCTS[2]} remaining={0} /></div> },
     ],
   },
   {
@@ -996,6 +998,14 @@ export const organismsEntries: RegistryEntry[] = [
       { name: "New shopper", preview: <div className="w-full max-w-[34rem]"><ShopperReviewCard shopper={BRAND_SHOPPERS[4]} showShader={false} /></div> },
       { name: "Profile page · full", preview: <div className="w-full max-w-[34rem]"><ShopperReviewCard shopper={BRAND_SHOPPERS[2]} showShader={false} full /></div> },
       { name: "Custom cover", preview: <div className="w-full max-w-[34rem]"><ShopperReviewCard shopper={{ ...BRAND_SHOPPERS[0], coverId: COVER_OPTIONS.find((option) => !option.shader)?.id }} showShader={false} /></div> },
+    ],
+  },
+  {
+    name: "Pitch preview",
+    level: "organisms",
+    description: "The creator's pitch at checkout, before it goes to brands: their public profile in the same card brands review, with a way to edit it.",
+    variants: [
+      { name: "Default", preview: <div className="w-full max-w-[34rem]"><PitchPreview profile={BRAND_SHOPPERS[1]} showShader={false} /></div> },
     ],
   },
   {

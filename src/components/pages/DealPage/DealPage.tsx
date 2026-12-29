@@ -17,8 +17,10 @@ import { DealLayout } from "@/components/templates/DealLayout";
 import { formatDate } from "@/lib/brand-format";
 import { resolveContentType } from "@/lib/content-types";
 import type { Shop } from "@/lib/data/schema";
-import { campaignGoal, getListing } from "@/lib/listings/offers";
+import { campaignGoal } from "@/lib/listings/offers";
+import { useListing } from "@/lib/store/catalog";
 import { creatorStore } from "@/lib/store/creator-store";
+import { useStoredMedia } from "@/lib/draft-files";
 import { loadWorkingDraft, saveWorkingDraft, toShopDraft, type WorkingDraft } from "@/lib/working-draft";
 
 /**
@@ -28,8 +30,10 @@ import { loadWorkingDraft, saveWorkingDraft, toShopDraft, type WorkingDraft } fr
  */
 export default function DealPage({ shop }: { shop: Shop }) {
   const contentType = resolveContentType(shop.tier);
-  const listing = getListing(shop.listingSlug);
-  const [draft, setDraft] = useState<WorkingDraft>(() => loadWorkingDraft(shop, contentType));
+  const { listing } = useListing(shop.listingSlug);
+  const [savedDraft, setDraft] = useState<WorkingDraft>(() => loadWorkingDraft(shop, contentType));
+  const stored = useStoredMedia(savedDraft.media);
+  const draft = { ...savedDraft, media: stored.media };
   const [current, setCurrent] = useState(0);
   const [composing, setComposing] = useState(false);
   const [receipt, setReceipt] = useState(false);
@@ -37,7 +41,7 @@ export default function DealPage({ shop }: { shop: Shop }) {
   const hasContent = draft.media.length > 0 || draft.caption.trim() !== "" || draft.posts.some((post) => post.text.trim() !== "");
   const isComposing = composing && shop.state === "approved";
   const showsPreview = isComposing || (shop.draft !== undefined && (["draft", "ready", "posted"].includes(shop.state) || (shop.state === "approved" && shop.brandNote !== undefined)));
-  const filesDropped = !isComposing && draft.media.length === 0 && (shop.draft?.mediaCount ?? 0) > 0;
+  const filesDropped = !isComposing && (stored.missing || (savedDraft.media.length === 0 && (shop.draft?.mediaCount ?? 0) > 0));
 
   function changeDraft(patch: Partial<WorkingDraft>) {
     const next = { ...draft, ...patch };
@@ -95,7 +99,7 @@ export default function DealPage({ shop }: { shop: Shop }) {
             </a>
           ) : null}
         </div>
-        <p className="mt-2 text-[15px] leading-6 text-pretty text-neutral-700">{campaignGoal(shop.brand)}</p>
+        <p className="mt-2 text-[15px] leading-6 text-pretty whitespace-pre-line text-neutral-700">{shop.brief ?? campaignGoal(shop.brand)}</p>
       </section>
       <DealFacts
         facts={[
@@ -114,7 +118,7 @@ export default function DealPage({ shop }: { shop: Shop }) {
         breadcrumb={[{ label: "My Shops", href: "/shops" }, { label: shop.product }]}
         header={
           <DealHeader
-            image={<BrandLogo slug={shop.listingSlug} name={shop.brand} size={48} />}
+            image={<BrandLogo slug={shop.brandSlug ?? shop.listingSlug} name={shop.brand} size={48} />}
             title={shop.product}
             subtitle={`${contentType.label} for ${shop.access} access`}
             href={`/software/${shop.listingSlug}`}
@@ -130,7 +134,7 @@ export default function DealPage({ shop }: { shop: Shop }) {
           showsPreview ? (
             <div className="lg:sticky lg:top-0 lg:flex lg:min-h-dvh lg:flex-col lg:justify-center lg:py-8">
               {preview}
-              {filesDropped ? <p className="mx-auto mt-4 max-w-xs text-center text-xs leading-5 text-neutral-400">Uploads aren&apos;t stored yet, so your file is gone after a refresh.</p> : null}
+              {filesDropped ? <p className="mx-auto mt-4 max-w-xs text-center text-xs leading-5 text-neutral-400">This file isn&apos;t saved in this browser any more.</p> : null}
             </div>
           ) : listing ? (
             <div className="lg:py-[6.5rem]">
@@ -163,7 +167,7 @@ export default function DealPage({ shop }: { shop: Shop }) {
                   preview={preview}
                 />
               ) : (
-                <DealStage shop={shop} draftStarted={hasContent} onStartDraft={() => setComposing(true)} onSendProof={(proofUrl) => creatorStore.sendProof(shop.id, proofUrl)} />
+                <DealStage shop={shop} draftStarted={hasContent} onStartDraft={() => setComposing(true)} onSendProof={(proof) => creatorStore.sendProof(shop.id, proof)} />
               )}
             </div>
             {briefFirst ? null : access}

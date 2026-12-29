@@ -15,10 +15,8 @@ import { cn } from "@/lib/utils";
 interface ProductPageCardProps {
   product: ProductPage;
   remaining: number;
-  /** Shoppers waiting for review. Manage variant only. */
+  /** Shoppers waiting for review. */
   pending?: number;
-  /** "manage" is the merchant's own view; "storefront" is what creators see. */
-  variant?: "manage" | "storefront";
   /** Where the whole card leads — the page as creators see it. Unset for previews. */
   href?: string;
   actions?: ActionMenuItem[];
@@ -30,19 +28,18 @@ const ACTION_CLASS =
 const TITLE_CLASS = "min-w-0 text-balance text-[16px] leading-snug font-semibold tracking-[-0.025em] text-neutral-950";
 
 /**
- * A product page as a card, in the same geometry as the shop's ListingCard. It stays a summary —
+ * A brand's product page as a card on its dashboard. Creators see the same product on a ListingCard. It stays a summary —
  * the delivery window, access method and full terms live on the page `href` opens.
  */
-export default function ProductPageCard({ product, remaining, pending = 0, variant = "manage", href, actions = [] }: ProductPageCardProps) {
+export default function ProductPageCard({ product, remaining, pending = 0, href, actions = [] }: ProductPageCardProps) {
   const status = PRODUCT_STATUS[product.status];
   const lowestValue = Math.min(...product.tiers.map((tier) => tier.retailValue));
-  const manage = variant === "manage";
 
   return (
     <article
       className={cn(
         "relative flex h-full min-h-[300px] flex-col rounded-[20px] border border-neutral-200 bg-white p-6 text-left",
-        product.status === "draft" && manage && "border-dashed",
+        product.status === "draft" && "border-dashed",
         href && "transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 hover:shadow-[0_2px_12px_rgba(0,0,0,0.05)]",
       )}
     >
@@ -61,7 +58,7 @@ export default function ProductPageCard({ product, remaining, pending = 0, varia
               product.name
             )}
           </h3>
-          {manage || product.status !== "live" ? <StatusPill tone={status.tone} label={status.label} /> : null}
+          <StatusPill tone={status.tone} label={status.label} />
         </div>
         <p className="mt-2.5 line-clamp-2 text-pretty text-[13px] leading-[1.55] text-neutral-500">{product.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -81,17 +78,15 @@ export default function ProductPageCard({ product, remaining, pending = 0, varia
           <p className="mt-0.5 text-[11px] text-neutral-400">Retail value</p>
           <p className="mt-0.5 text-[11px] tabular-nums text-neutral-500">{formatAccessRange(product.tiers)} access</p>
         </div>
-        {manage ? (
-          <div className="relative z-10 flex items-center gap-2">
-            {pending > 0 && product.status === "live" ? (
-              <Link href={`/brand/review?product=${product.id}`} className={cn(ACTION_CLASS, "text-white hover:brightness-125")} style={darkGradientButtonStyle}>
-                <InboxStackIcon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                Review <span className="tabular-nums">{pending}</span>
-              </Link>
-            ) : null}
-            {actions.length > 0 ? <ActionMenu items={actions} label={`More actions for ${product.name}`} /> : null}
-          </div>
-        ) : null}
+        <div className="relative z-10 flex items-center gap-2">
+          {pending > 0 && product.status === "live" ? (
+            <Link href={`/brand/review?product=${product.id}`} className={cn(ACTION_CLASS, "text-white hover:brightness-125")} style={darkGradientButtonStyle}>
+              <InboxStackIcon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              Review <span className="tabular-nums">{pending}</span>
+            </Link>
+          ) : null}
+          {actions.length > 0 ? <ActionMenu items={actions} label={`More actions for ${product.name}`} /> : null}
+        </div>
       </div>
     </article>
   );

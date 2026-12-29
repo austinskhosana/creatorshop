@@ -8,15 +8,17 @@ import { darkGradientButtonStyle } from "@/components/atoms/Button/darkGradientS
 import PlatformIcon from "@/components/atoms/PlatformIcon/PlatformIcon";
 import { UploadZone } from "@/components/molecules/UploadZone";
 import type { Shop } from "@/lib/data/schema";
+import { keepFiles } from "@/lib/draft-files";
 import { PROOF_LINK_EXAMPLES } from "@/lib/proof-links";
+import type { ProofOfPost } from "@/lib/store/creator-store";
 import { toDraftMedia } from "@/lib/working-draft";
 import { cn } from "@/lib/utils";
 import { useProof } from "./useProof";
 
 interface ProofFormProps {
   shop: Shop;
-  /** The live post's link, or nothing for a Story. */
-  onSubmit: (proofUrl?: string) => void;
+  /** The live post's link, or a screenshot for a Story. */
+  onSubmit: (proof: ProofOfPost) => void;
 }
 
 /**
@@ -38,8 +40,12 @@ export default function ProofForm({ shop, onSubmit }: ProofFormProps) {
       inputRef.current?.focus();
       return;
     }
+    if (proof.screenshot && !isLink) {
+      onSubmit({ proofScreenshot: keepFiles([proof.screenshot])[0] });
+      return;
+    }
     const link = proof.link.trim();
-    onSubmit(isLink ? (/^https?:\/\//i.test(link) ? link : `https://${link}`) : undefined);
+    onSubmit({ proofUrl: /^https?:\/\//i.test(link) ? link : `https://${link}` });
   }
 
   return (

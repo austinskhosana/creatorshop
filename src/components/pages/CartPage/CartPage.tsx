@@ -16,7 +16,7 @@ interface CartPageProps {
 }
 
 function toLineItem({ listing, offer }: CartLine): CartLineItemData {
-  return { id: listing.slug, product: listing.title, brand: listing.brandName, tier: offer.label, value: listing.retailValue, access: formatAccess(offer.months) };
+  return { id: listing.slug, brandSlug: listing.brandSlug, product: listing.title, brand: listing.brandName, tier: offer.label, value: offer.retailValue, access: formatAccess(offer.months) };
 }
 
 function ClearCartButton({ count }: { count: number }) {

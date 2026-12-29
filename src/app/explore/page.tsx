@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { ExploreSoftwarePage } from "@/components/pages/ExploreSoftwarePage";
-import { MOCK_LISTINGS } from "@/lib/mock-listings";
 
 export const metadata = {
   title: "Shop — Creatorshop",
@@ -9,7 +8,7 @@ export const metadata = {
 export default function ExplorePage() {
   return (
     <Suspense fallback={<div className="min-h-screen bg-white" />}>
-      <ExploreSoftwarePage listings={MOCK_LISTINGS} />
+      <ExploreSoftwarePage />
     </Suspense>
   );
 }

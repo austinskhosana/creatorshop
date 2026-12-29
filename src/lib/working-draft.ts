@@ -1,6 +1,7 @@
 import type { ContentType } from "@/lib/content-types";
 import type { ReceivedDraft } from "@/lib/data/brand-schema";
 import type { Shop, ShopDraft } from "@/lib/data/schema";
+import { keepFiles, pickFile } from "@/lib/draft-files";
 
 /** A file the creator picked, shown from memory. */
 export interface DraftMedia {
@@ -20,7 +21,7 @@ export interface WorkingDraft {
 
 /**
  * Drafts by shop id, for as long as the tab is open, so leaving a shop and coming back keeps the
- * work. Files are too big for localStorage: a refresh drops them until uploads land in real storage.
+ * work. Once a draft is sent, its files are kept too (see `draft-files`).
  */
 const drafts = new Map<string, WorkingDraft>();
 
@@ -44,14 +45,11 @@ export function loadWorkingDraft(shop: Shop, contentType: ContentType): WorkingD
   };
 }
 
-export function toDraftMedia(file: File): DraftMedia {
-  return { id: crypto.randomUUID(), url: URL.createObjectURL(file), kind: file.type.startsWith("video/") ? "video" : "image" };
-}
+export const toDraftMedia = (file: File): DraftMedia => pickFile(file);
 
+/** A draft ready to send. Keeps its files, so the brand can open them. */
 export function toShopDraft(draft: WorkingDraft): Omit<ShopDraft, "sentAt"> {
-  // Fresh uploads are blob: URLs, which stop working once the tab closes.
-  const stored = draft.media.filter((media) => !media.url.startsWith("blob:"));
-  return { caption: draft.caption.trim(), posts: draft.posts.map((post) => post.text.trim()), brandTag: draft.brandTag.trim(), link: draft.link.trim(), mediaCount: draft.media.length, media: stored.length === draft.media.length ? stored : undefined };
+  return { caption: draft.caption.trim(), posts: draft.posts.map((post) => post.text.trim()), brandTag: draft.brandTag.trim(), link: draft.link.trim(), mediaCount: draft.media.length, media: keepFiles(draft.media) };
 }
 
 /** A draft the brand received, in the shape the preview draws. */

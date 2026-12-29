@@ -1,7 +1,9 @@
 import { ListingDetailPage } from "@/components/pages/ListingDetailPage";
 import { DealPage } from "@/components/pages/DealPage";
 import { ExploreSoftwarePage } from "@/components/pages/ExploreSoftwarePage";
+import { DEMO_ACCOUNT, DEMO_PRODUCTS } from "@/lib/mock-brand";
 import { MOCK_LISTINGS } from "@/lib/mock-listings";
+import { toListing } from "@/lib/listings/from-product";
 import { GenieIndexPage } from "@/components/pages/GenieIndexPage";
 import { CartPage } from "@/components/pages/CartPage";
 import { MessagesPage } from "@/components/pages/MessagesPage";
@@ -24,7 +26,7 @@ export const pagesEntries: RegistryEntry[] = [
     variants: [
       {
         name: "Default",
-        preview: <ExploreSoftwarePage listings={MOCK_LISTINGS} />,
+        preview: <ExploreSoftwarePage />,
       },
     ],
   },
@@ -59,7 +61,7 @@ export const pagesEntries: RegistryEntry[] = [
   {
     name: "Software listing",
     level: "pages",
-    description: "Product detail as a centered checkout moment rather than a two-column page — no product image, brand logo above the fold, description and pay-with panel stacked and centered in the viewport.",
+    description: "The one product page, for sample listings and brands' own products alike: logo, description and the campaign brief with its pay-with options, beside the brand's references. A brand looking at its own product gets a notice with the way back to the editor.",
     fullBleed: true,
     variants: [
       {
@@ -68,7 +70,7 @@ export const pagesEntries: RegistryEntry[] = [
       },
       {
         name: "Multiple deliverables",
-        preview: <ListingDetailPage listing={MOCK_LISTINGS[3]} />,
+        preview: <ListingDetailPage listing={toListing(DEMO_PRODUCTS[0], DEMO_ACCOUNT, 10)} />,
       },
     ],
   },

@@ -8,29 +8,35 @@ import { dismissToast, showToast } from "@/components/molecules/Toast";
 import { CreatorSwipeStage } from "@/components/organisms/CreatorSwipeStage";
 import { BrandShell } from "@/components/templates/BrandShell";
 import { formatDate } from "@/lib/brand-format";
-import type { BrandState } from "@/lib/data/brand-schema";
-import { getShopper } from "@/lib/mock-brand";
+import type { BrandState, Pitch } from "@/lib/data/brand-schema";
+import { DEMO_PITCHES } from "@/lib/mock-brand";
 import { brandStore, useBrandState, usePendingPitches, useProductStats } from "@/lib/store/brand-store";
+import { useShopperLookup } from "@/lib/store/shoppers";
 
 /** One decision on the undo stack, with the toast that announced it so undoing can take it down. */
 interface Decision {
+  pitchId: string;
   before: BrandState;
   shopperName: string;
   toastId: string | number;
 }
+
+/** Longest wait first, except that the sample shoppers let real requests go ahead. */
+const isSample = (pitch: Pitch) => DEMO_PITCHES.some((sample) => sample.id === pitch.id);
 
 /** B5 — one shopper at a time. Their profile is the pitch; approving creates a protected shop. */
 function Review({ initialProductId }: { initialProductId?: string }) {
   const { products } = useBrandState();
   const stats = useProductStats();
   const pending = usePendingPitches();
+  const getShopper = useShopperLookup();
   const [productId, setProductId] = useState(initialProductId && products.some((product) => product.id === initialProductId) ? initialProductId : "all");
   const [programmaticDirection, setProgrammaticDirection] = useState<1 | -1 | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [hasSwiped, setHasSwiped] = useState(false);
   const [history, setHistory] = useState<Decision[]>([]);
 
-  const queue = pending.filter((pitch) => productId === "all" || pitch.productId === productId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const queue = pending.filter((pitch) => productId === "all" || pitch.productId === productId).sort((a, b) => Number(isSample(a)) - Number(isSample(b)) || a.createdAt.localeCompare(b.createdAt));
   const pitch = queue[0];
   const product = pitch && products.find((item) => item.id === pitch.productId);
   const shopper = pitch && getShopper(pitch.shopperId);
@@ -77,13 +83,13 @@ function Review({ initialProductId }: { initialProductId?: string }) {
             action: { label: "Open thread", href: `/brand/messages?thread=${shopper.id}` },
           })
         : showToast({ icon: "cross", title: `Passed on ${shopper.name}` });
-    setHistory((stack) => [...stack, { before, shopperName: shopper.name, toastId }]);
+    setHistory((stack) => [...stack, { pitchId: pitch.id, before, shopperName: shopper.name, toastId }]);
   }
 
   function undo() {
     if (isAnimating || history.length === 0) return;
     const last = history[history.length - 1];
-    brandStore.restore(last.before);
+    brandStore.undoDecision(last.pitchId, last.before);
     setHistory((stack) => stack.slice(0, -1));
     dismissToast(last.toastId);
     showToast({ icon: "undo", title: "Decision undone", description: `${last.shopperName} is back in the queue.` });

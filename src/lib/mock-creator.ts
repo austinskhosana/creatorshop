@@ -5,6 +5,8 @@ export type { ShopState } from "@/lib/data/schema";
 export type CreatorShop = Shop;
 
 export const CREATOR = {
+  /** How brands' rows point at them. Stays put when they change their username. */
+  id: "jordan",
   name: "Jordan Lee",
   handle: "@jordanmakes",
   initials: "JL",

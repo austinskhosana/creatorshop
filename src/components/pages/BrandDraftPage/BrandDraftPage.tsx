@@ -13,8 +13,9 @@ import { DealLayout } from "@/components/templates/DealLayout";
 import { formatDate, formatMonths, formatUsd } from "@/lib/brand-format";
 import { resolveContentType } from "@/lib/content-types";
 import type { BrandAccount, BrandShop, ProductPage, Shopper } from "@/lib/data/brand-schema";
-import { getShopper } from "@/lib/mock-brand";
 import { brandStore, useBrandState } from "@/lib/store/brand-store";
+import { useStoredMedia } from "@/lib/draft-files";
+import { useShopperLookup } from "@/lib/store/shoppers";
 import { fromReceivedDraft } from "@/lib/working-draft";
 
 interface BrandDraftViewProps {
@@ -32,7 +33,8 @@ interface BrandDraftViewProps {
 export function BrandDraftView({ account, shop, shopper, product, next }: BrandDraftViewProps) {
   const contentType = resolveContentType(shop.tierName);
   const [current, setCurrent] = useState(0);
-  const draft = useMemo(() => shop.draft && fromReceivedDraft(shop.draft), [shop.draft]);
+  const { media, missing } = useStoredMedia(shop.draft?.media);
+  const draft = useMemo(() => shop.draft && fromReceivedDraft({ ...shop.draft, media }), [shop.draft, media]);
   const first = shopper.name.split(" ")[0];
   const handle = shopper.platforms.find((platform) => platform.name === contentType.platform)?.handle ?? shopper.handle;
 
@@ -60,6 +62,7 @@ export function BrandDraftView({ account, shop, shopper, product, next }: BrandD
               {shop.state === "approved" ? `${first}'s draft will show up here.` : "There's no draft on this shop."}
             </p>
           )}
+          {missing ? <p className="mx-auto mt-4 max-w-xs text-center text-xs leading-5 text-neutral-400">This file isn&apos;t saved in this browser any more.</p> : null}
         </div>
       }
     >
@@ -73,7 +76,7 @@ export function BrandDraftView({ account, shop, shopper, product, next }: BrandD
         ) : null}
         <section>
           <h2 className="text-[13px] font-medium text-neutral-500">What you asked for</h2>
-          {product ? <p className="mt-2 text-[15px] leading-6 text-pretty text-neutral-700">{product.description}</p> : null}
+          {product ? <p className="mt-2 text-[15px] leading-6 text-pretty text-neutral-700">{product.goal || product.description}</p> : null}
         </section>
         <DealFacts
           facts={[
@@ -103,6 +106,7 @@ export function BrandDraftView({ account, shop, shopper, product, next }: BrandD
 
 function BrandDraft({ shopId }: { shopId: string }) {
   const { account, products, shops } = useBrandState();
+  const getShopper = useShopperLookup();
   const shop = shops.find((item) => item.id === shopId);
   const shopper = shop && getShopper(shop.shopperId);
 

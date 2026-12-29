@@ -7,6 +7,7 @@ import { darkGradientButtonStyle } from "@/components/atoms/Button/darkGradientS
 import { QuotedNote } from "@/components/molecules/QuotedNote";
 import { UploadZone } from "@/components/molecules/UploadZone";
 import type { ContentType } from "@/lib/content-types";
+import { releaseFile } from "@/lib/draft-files";
 import { draftProblems, newThreadPost, toDraftMedia, type WorkingDraft } from "@/lib/working-draft";
 import { cn } from "@/lib/utils";
 
@@ -87,7 +88,7 @@ export default function DraftComposer({ brand, contentType, draft, onChange, cur
   }
 
   function removeMedia(index: number) {
-    URL.revokeObjectURL(draft.media[index].url);
+    releaseFile(draft.media[index]);
     onChange({ media: draft.media.filter((_, i) => i !== index) });
     onSelect(Math.max(0, index <= current ? current - 1 : current));
   }

@@ -1,13 +1,14 @@
 "use client";
 
 import { ArrowTopRightOnSquareIcon, ArrowUturnLeftIcon, CheckBadgeIcon, LockOpenIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import { darkGradientButtonStyle } from "@/components/atoms/Button/darkGradientStyle";
 import PlatformIcon from "@/components/atoms/PlatformIcon/PlatformIcon";
 import { ModalPanel } from "@/components/molecules/ModalPanel";
 import { accessMethodLabel, formatDate, formatMonths } from "@/lib/brand-format";
 import type { AccessMethod, BrandShop, Shopper } from "@/lib/data/brand-schema";
+import { useStoredMedia } from "@/lib/draft-files";
 import { cn } from "@/lib/utils";
 
 interface ProofReviewModalProps {
@@ -32,6 +33,8 @@ export default function ProofReviewModal({ open, onClosed, shop, shopper, access
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState("");
   const [attempted, setAttempted] = useState(false);
+  const proofMedia = useMemo(() => (shop.proofScreenshot ? [shop.proofScreenshot] : []), [shop.proofScreenshot]);
+  const { media: [screenshot], missing } = useStoredMedia(proofMedia);
   const first = shopper.name.split(" ")[0];
 
   return (
@@ -44,7 +47,7 @@ export default function ProofReviewModal({ open, onClosed, shop, shopper, access
       description={
         declining
           ? `Tell ${first} what to fix. The shop goes back to awaiting post, and the deadline stays ${formatDate(shop.deadline)}.`
-          : `${shopper.name} paid for ${shop.productName} with ${/^[aeiou]/i.test(shop.tierName) ? "an" : "a"} ${shop.tierName}. Open the post and check it matches what you agreed.`
+          : `${shopper.name} paid for ${shop.productName} with ${/^[aeiou]/i.test(shop.tierName) ? "an" : "a"} ${shop.tierName}. ${shop.proofScreenshot ? "Stories have no link, so check their screenshot matches what you agreed." : "Open the post and check it matches what you agreed."}`
       }
     >
       {declining ? (
@@ -103,22 +106,34 @@ export default function ProofReviewModal({ open, onClosed, shop, shopper, access
         </div>
       ) : (
         <div className="mt-6">
-          <a
-            href={shop.proofUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-12 items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 transition-[background-color,border-color] duration-150 hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-          >
-            <span className="grid size-5 shrink-0 place-items-center text-neutral-500">
-              <PlatformIcon platform={shop.tierName} className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">{shop.proofUrl}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-neutral-900">
-              Open post
-              <ArrowTopRightOnSquareIcon aria-hidden="true" className="size-3.5" />
-            </span>
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
+          {shop.proofScreenshot ? (
+            <div className="grid min-h-40 place-items-center overflow-hidden rounded-xl bg-neutral-100 p-3">
+              {screenshot ? (
+                // A local object URL, which next/image can't optimise.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={screenshot.url} alt={`${first}'s screenshot of their Story`} className="max-h-72 rounded-lg object-contain" />
+              ) : missing ? (
+                <p className="text-[13px] text-neutral-500">This screenshot isn&apos;t saved in this browser any more.</p>
+              ) : null}
+            </div>
+          ) : (
+            <a
+              href={shop.proofUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 transition-[background-color,border-color] duration-150 hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+            >
+              <span className="grid size-5 shrink-0 place-items-center text-neutral-500">
+                <PlatformIcon platform={shop.tierName} className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">{shop.proofUrl}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-neutral-900">
+                Open post
+                <ArrowTopRightOnSquareIcon aria-hidden="true" className="size-3.5" />
+              </span>
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
 
           <dl className="mt-4 divide-y divide-neutral-100 rounded-xl bg-neutral-50 px-4 text-sm">
             <div className="flex justify-between gap-4 py-2.5"><dt className="text-neutral-500">Price tier</dt><dd className="font-medium text-neutral-900">{shop.tierName}</dd></div>

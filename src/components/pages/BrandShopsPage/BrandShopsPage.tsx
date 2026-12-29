@@ -13,8 +13,8 @@ import { BrandShell } from "@/components/templates/BrandShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/brand-format";
 import type { BrandShop, BrandShopState } from "@/lib/data/brand-schema";
-import { getShopper } from "@/lib/mock-brand";
 import { brandStore, useBrandState } from "@/lib/store/brand-store";
+import { useShopperLookup } from "@/lib/store/shoppers";
 
 const FILTERS: { label: string; states: BrandShopState[] }[] = [
   { label: "Needs you", states: ["draft", "posted", "overdue", "under_review"] },
@@ -30,6 +30,7 @@ const URGENCY: Record<BrandShopState, number> = { draft: 0, posted: 0, under_rev
 /** B6/B7 — every approved shop: deadlines, overdue flags, proof confirmation, receipts. */
 function Shops() {
   const { account, products, shops } = useBrandState();
+  const getShopper = useShopperLookup();
   const [selected, setSelected] = useState(() => (shops.some((shop) => FILTERS[0].states.includes(shop.state)) ? 0 : 4));
   // The shop stays set through the exit animation; `open` is what toggles the dialog.
   const [proofShop, setProofShop] = useState<BrandShop | null>(null);

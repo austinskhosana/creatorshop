@@ -99,22 +99,21 @@ export function withInvites(threads: InboxThread[], { account, invites, products
     const product = products.find((item) => item.id === invite.productId);
     sent.set(shopper.id, [...(sent.get(shopper.id) ?? []), ...inviteMessages(invite, shopper, account, product)]);
   }
-  return foldMessages(threads, sent, creatorThread);
+  return foldMessages(threads, sent, (id) => creatorThread(getShopper(id)!));
 }
 
 /** Posts the brand's decisions on drafts and posts to each creator's thread, in the order they were made. */
-export function withDealUpdates(threads: InboxThread[], shops: BrandShop[]): InboxThread[] {
+export function withDealUpdates(threads: InboxThread[], shops: BrandShop[], findShopper: (id: string) => Shopper | undefined): InboxThread[] {
   const decisions = shops.flatMap((shop) => (shop.updates ?? []).map((update) => ({ shop, update }))).sort((a, b) => a.update.at.localeCompare(b.update.at));
   const sent = new Map<string, ChatMessage[]>();
   for (const { shop, update } of decisions) {
-    if (!getShopper(shop.shopperId)) continue;
+    if (!findShopper(shop.shopperId)) continue;
     const content = updateContent(update, { who: "You", deal: `${shop.productName} · ${shop.tierName}`, href: `/brand/shops/${shop.id}` });
     sent.set(shop.shopperId, [...(sent.get(shop.shopperId) ?? []), { id: update.id, from: "you", ...stamp(update.at), content }]);
   }
-  return sent.size > 0 ? foldMessages(threads, sent, creatorThread) : threads;
+  return sent.size > 0 ? foldMessages(threads, sent, (id) => creatorThread(findShopper(id)!)) : threads;
 }
 
-function creatorThread(id: string): Omit<InboxThread, "id" | "messages"> {
-  const shopper = getShopper(id)!;
+function creatorThread(shopper: Shopper): Omit<InboxThread, "id" | "messages"> {
   return { participant: "brand", name: shopper.name, detail: `@${shopper.handle}`, image: shopper.avatar };
 }

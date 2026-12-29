@@ -8,14 +8,19 @@ import Badge from "@/components/atoms/Badge/Badge";
 import Button from "@/components/atoms/Button/Button";
 import BrandLogo from "@/components/atoms/BrandLogo/BrandLogo";
 import PlatformIcon from "@/components/atoms/PlatformIcon/PlatformIcon";
+import type { ListingOffer } from "@/lib/data/schema";
 
 interface ListingCardProps {
   slug: string;
+  /** What the logo is filed under, when it isn't the listing itself. */
+  brandSlug?: string;
   brandName?: string;
   websiteUrl?: string;
   title: string;
   description: string;
   deliverables: string[];
+  /** Set when the listing has several, which can be worth different amounts. */
+  offers?: ListingOffer[];
   retailValue: number;
   slotsRemaining: number;
   totalSlots: number;
@@ -25,6 +30,10 @@ const CONTENT_TYPE_LABELS: Record<string, string> = {
   "IG Reel": "Reel",
   "IG carousel": "Carousel",
   "IG Story": "Story",
+  "Instagram Reel": "Reel",
+  "Instagram carousel": "Carousel",
+  "Instagram Story": "Story",
+  "TikTok video": "Video",
   "TikTok carousel": "Carousel",
   "YouTube review": "Video Review",
   TikTok: "Video",
@@ -38,16 +47,19 @@ function formatDeliverable(deliverable: string) {
 
 export default function ListingCard({
   slug,
+  brandSlug,
   brandName,
   websiteUrl,
   title,
   description,
   deliverables,
+  offers,
   retailValue,
   slotsRemaining,
 }: ListingCardProps) {
   const soldOut = slotsRemaining === 0;
   const displayBrandName = brandName ?? title.split(" ")[0];
+  const priceVaries = offers?.some((offer) => offer.retailValue !== retailValue);
   const destination = websiteUrl ?? `/software/${slug}`;
   const router = useRouter();
   const campaignIconControls = useAnimationControls();
@@ -67,7 +79,7 @@ export default function ListingCard({
     <article className="flex h-full min-h-[260px] flex-col rounded-[20px] border border-neutral-200 bg-white p-4">
       <div className="flex items-start justify-between">
         <Link href={`/software/${slug}`} aria-label={`View ${title}`} className="rounded-[19px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
-          <BrandLogo slug={slug} name={displayBrandName} />
+          <BrandLogo slug={brandSlug ?? slug} name={displayBrandName} />
         </Link>
         <a
           href={destination}
@@ -100,7 +112,7 @@ export default function ListingCard({
 
       <div className="mt-3 flex items-end justify-between border-t border-neutral-100 pt-3">
         <div>
-          <p className="text-[15px] font-semibold tabular-nums text-neutral-900">${retailValue}</p>
+          <p className="text-[15px] font-semibold tabular-nums text-neutral-900">{priceVaries ? "From " : ""}${retailValue}</p>
           <p className="text-[11px] text-neutral-400">Retail value</p>
         </div>
         <Button

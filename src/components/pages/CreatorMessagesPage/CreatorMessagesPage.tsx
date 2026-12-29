@@ -7,7 +7,7 @@ import { foldMessages, mockThreads, stamp, type ChatMessage, type InboxThread } 
 import { useShops } from "@/lib/store/creator-store";
 import { getBrandLogo } from "@/components/atoms/BrandLogo/BrandLogo";
 
-const threadFor = (shop: Shop): Omit<InboxThread, "id" | "messages"> => ({ participant: "brand", name: shop.brand, detail: `${shop.product} · ${shop.tier}`, image: getBrandLogo(shop.listingSlug) });
+const threadFor = (shop: Shop): Omit<InboxThread, "id" | "messages"> => ({ participant: "brand", name: shop.brand, detail: `${shop.product} · ${shop.tier}`, image: getBrandLogo(shop.brandSlug ?? shop.listingSlug) });
 
 /**
  * The creator's inbox: one thread per brand, with that brand's decisions on their drafts and posts.

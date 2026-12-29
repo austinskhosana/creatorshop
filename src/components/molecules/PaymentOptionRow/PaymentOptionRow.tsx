@@ -20,7 +20,7 @@ function InstagramIcon() {
 }
 
 export default function PaymentOptionRow({ label, meta, price, selected, onSelect, showPrice = true }: PaymentOptionRowProps) {
-  const isInstagram = label.toLowerCase().startsWith("ig ");
+  const isInstagram = /^(ig|instagram) /i.test(label);
 
   return (
     <button

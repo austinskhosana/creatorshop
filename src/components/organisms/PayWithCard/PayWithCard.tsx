@@ -7,7 +7,7 @@ import { CheckIcon } from "@heroicons/react/24/solid";
 import Button from "@/components/atoms/Button/Button";
 import { CampaignBrief } from "@/components/molecules/CampaignBrief";
 import PaymentOptionRow from "@/components/molecules/PaymentOptionRow/PaymentOptionRow";
-import { CAMPAIGN_DAYS, formatAccess, getListingOffers } from "@/lib/listings/offers";
+import { CAMPAIGN_DAYS, formatAccess, getListingOffers, isOnShelf } from "@/lib/listings/offers";
 import { creatorStore, useCartItem } from "@/lib/store/creator-store";
 import type { Listing } from "@/lib/listings/types";
 
@@ -35,7 +35,10 @@ export default function PayWithCard({ listing, onAddToCart }: PayWithCardProps) 
   const selectedOfferId = pickedOfferId ?? cartItem?.offerId ?? offers[0]?.id;
   const [justAdded, setJustAdded] = useState(false);
   const router = useRouter();
+  const selectedOffer = offers.find((offer) => offer.id === selectedOfferId) ?? offers[0];
   const soldOut = slotsRemaining === 0;
+  // Only the brand can open a page that isn't in the shop.
+  const hidden = !isOnShelf(listing);
   const inCart = cartItem?.offerId === selectedOfferId;
   const cartIconControls = useAnimationControls();
   const reduceMotion = useReducedMotion();
@@ -68,9 +71,9 @@ export default function PayWithCard({ listing, onAddToCart }: PayWithCardProps) 
       <CampaignBrief
         listing={listing}
         rows={[
-          { label: "Timeline", value: `${CAMPAIGN_DAYS} days` },
-          { label: "Access", value: formatAccess(listing.months) },
-          { label: "Retail value", value: `$${listing.retailValue}` },
+          { label: "Timeline", value: `${listing.deadlineDays ?? CAMPAIGN_DAYS} days` },
+          { label: "Access", value: formatAccess(selectedOffer?.months ?? listing.months) },
+          { label: "Retail value", value: `$${selectedOffer?.retailValue ?? listing.retailValue}` },
         ]}
       />
 
@@ -94,7 +97,7 @@ export default function PayWithCard({ listing, onAddToCart }: PayWithCardProps) 
           variant="dark"
           size="lg"
           fullWidth
-          disabled={soldOut}
+          disabled={soldOut || hidden}
           onClick={handleAddToCart}
           iconLeft={
             justAdded ? (

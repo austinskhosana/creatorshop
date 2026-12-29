@@ -9,13 +9,14 @@ import { QuotedNote } from "@/components/molecules/QuotedNote";
 import { ProofForm } from "@/components/organisms/ProofForm";
 import { resolveContentType } from "@/lib/content-types";
 import type { Shop } from "@/lib/data/schema";
+import type { ProofOfPost } from "@/lib/store/creator-store";
 
 interface DealStageProps {
   shop: Shop;
   /** Whether the creator has already started putting a draft together. */
   draftStarted: boolean;
   onStartDraft: () => void;
-  onSendProof: (proofUrl?: string) => void;
+  onSendProof: (proof: ProofOfPost) => void;
 }
 
 function Heading({ title, icon, children }: { title: string; icon?: ReactNode; children?: ReactNode }) {

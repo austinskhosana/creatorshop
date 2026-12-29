@@ -42,11 +42,13 @@ export interface CreatorAccess {
 /** The merchant's listing — a Shopify-style product page. Table: `product_pages`. */
 export interface ProductPage {
   id: string;
-  /** The human-readable part of `/store/{brand}/{product}`. */
+  /** The product's address in the shop, `/software/{slug}`. Unique across every brand, and fixed once it's published. */
   slug: string;
   name: string;
-  /** What the product is, what content the brand wants, and any must-haves. */
+  /** What the product is. */
   description: string;
+  /** What the post should show, and anything it must mention. Unset on pages saved before it had its own field. */
+  goal?: string;
   tiers: PriceTier[];
   accessMethod: AccessMethod;
   /** The code, key or link. Stored securely and only revealed when a creator's access unlocks. */
@@ -98,6 +100,8 @@ export interface Pitch {
   id: string;
   productId: string;
   tierId: string;
+  /** The tier as it was at checkout, so editing the page never changes what a waiting creator asked for. Unset on sample pitches. */
+  tier?: PriceTier;
   shopperId: string;
   status: PitchStatus;
   createdAt: ISODateString;
@@ -139,6 +143,8 @@ export interface BrandShop {
   /** Every decision made on this shop, oldest first. */
   updates?: DealUpdate[];
   proofUrl?: string;
+  /** A Story's proof, which has no link. */
+  proofScreenshot?: NonNullable<ShopDraft["media"]>[number];
   /** Why the brand sent the proof back. Cleared when new proof arrives. */
   proofDeclineReason?: string;
   /** The note the brand sent when closing an overdue shop. */
@@ -191,12 +197,19 @@ export interface CreatorInvite {
   productId?: string;
 }
 
-/** Everything the signed-in brand owns on the client. `account` is null while signed out. */
-export interface BrandState {
-  version: 1;
-  account: BrandAccount | null;
+/** One brand's account and everything it owns. */
+export interface Storefront {
+  account: BrandAccount;
   products: ProductPage[];
   pitches: Pitch[];
   shops: BrandShop[];
   invites: CreatorInvite[];
+}
+
+/** Everything the signed-in brand owns on the client. `account` is null while signed out. */
+export interface BrandState extends Omit<Storefront, "account"> {
+  version: 1;
+  account: BrandAccount | null;
+  /** Brands that have signed out in this browser. Their products stay in the shop. */
+  others?: Storefront[];
 }

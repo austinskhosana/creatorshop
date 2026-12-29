@@ -7,8 +7,8 @@ import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import Button from "@/components/atoms/Button/Button";
 import { GenieLamp } from "@/components/atoms/GenieLamp";
 import { TicketCard } from "@/components/molecules/TicketCard";
-import { MOCK_LISTINGS } from "@/lib/mock-listings";
 import { toBrandKey } from "@/lib/mock-genie-index";
+import { getCatalog } from "@/lib/store/catalog";
 import { creatorStore, type GenieIndexRow } from "@/lib/store/creator-store";
 
 interface MakeAWishFormProps {
@@ -51,9 +51,9 @@ export default function MakeAWishForm({ rows }: MakeAWishFormProps) {
     const { brandName, website } = parseWish(value);
     const brandKey = toBrandKey(brandName);
 
-    const listing = MOCK_LISTINGS.find((item) => toBrandKey(item.brandName ?? item.title) === brandKey);
+    const listing = getCatalog().find((item) => toBrandKey(item.brandName) === brandKey);
     if (listing) {
-      setOutcome({ kind: "on-creatorshop", brandName: listing.brandName ?? listing.title, slug: listing.slug });
+      setOutcome({ kind: "on-creatorshop", brandName: listing.brandName, slug: listing.slug });
       return;
     }
 

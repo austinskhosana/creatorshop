@@ -1,7 +1,7 @@
-import { StoreProductPage } from "@/components/pages/StoreProductPage";
-export const metadata = { title: "Product — Creatorshop" };
+import { redirect } from "next/navigation";
 
+/** Products used to have a second page here. Links to it open the one in the shop. */
 export default async function Page({ params }: { params: Promise<{ brand: string; product: string }> }) {
-  const { brand, product } = await params;
-  return <StoreProductPage brandSlug={decodeURIComponent(brand)} productSlug={decodeURIComponent(product)} />;
+  const { product } = await params;
+  redirect(`/software/${product}`);
 }

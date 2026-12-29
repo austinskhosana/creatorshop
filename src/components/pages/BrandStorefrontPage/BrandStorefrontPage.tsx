@@ -5,23 +5,18 @@ import { EmptyStorefront } from "@/components/atoms/EmptyStorefront";
 import { CreatorBreadcrumb } from "@/components/molecules/CreatorBreadcrumb";
 import { EmptyState } from "@/components/molecules/EmptyState";
 import { NoticeBanner } from "@/components/molecules/NoticeBanner";
-import { ProductPageCard } from "@/components/organisms/ProductPageCard";
+import ListingGrid from "@/components/organisms/ListingGrid/ListingGrid";
 import { StorefrontCard } from "@/components/organisms/StorefrontCard";
 import { CreatorShell } from "@/components/templates/CreatorShell";
-import { useBrandSession, useBrandState, useProductStats } from "@/lib/store/brand-store";
+import { useStorefront } from "@/lib/store/catalog";
 
-/**
- * B8 — a brand's public store: who they are and every product page creators can shop.
- * The prototype reads the signed-in brand's own data, so only that storefront resolves.
- */
+/** B8 — a brand's public store: who they are and every product creators can shop, on the same cards as the shop. */
 export default function BrandStorefrontPage({ slug }: { slug: string }) {
-  const { ready } = useBrandSession();
-  const { account, products } = useBrandState();
-  const stats = useProductStats();
+  const { ready, account, owned, listings } = useStorefront(slug);
 
   if (!ready) return <CreatorShell><div aria-busy="true" className="h-screen" /></CreatorShell>;
 
-  if (!account || account.slug !== slug) {
+  if (!account) {
     return (
       <CreatorShell>
         <div className="mx-auto max-w-xl px-5 py-12 sm:px-8">
@@ -36,34 +31,32 @@ export default function BrandStorefrontPage({ slug }: { slug: string }) {
     );
   }
 
-  const shelf = products.filter((product) => product.status === "live" || product.status === "sold_out");
-
   return (
     <CreatorShell>
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-        <NoticeBanner
-          icon={<EyeIcon className="size-5" strokeWidth={1.75} />}
-          title="This is your storefront as creators see it"
-          description="Drafts and paused pages stay hidden. Share this page anywhere you talk to creators."
-          action={{ label: "Back to manager", href: "/brand" }}
-        />
+        {owned ? (
+          <div className="mb-7">
+            <NoticeBanner
+              icon={<EyeIcon className="size-5" strokeWidth={1.75} />}
+              title="This is your storefront as creators see it"
+              description="Drafts and paused pages stay hidden. Share this page anywhere you talk to creators."
+              action={{ label: "Back to manager", href: "/brand" }}
+            />
+          </div>
+        ) : null}
 
-        <div className="mt-7">
+        <div>
           <CreatorBreadcrumb items={[{ label: "Shop", href: "/explore" }, { label: account.companyName }]} />
         </div>
 
-        <StorefrontCard account={account} liveCount={shelf.length} variant="public" titleAs="h1" className="mt-7" />
+        <StorefrontCard account={account} liveCount={listings.length} variant="public" titleAs="h1" className="mt-7" />
 
         <section className="mt-10">
           <h2 className="text-[16px] font-semibold text-neutral-900">Products</h2>
-          <p className="mt-1 text-[13px] text-neutral-500">Pay with a post. Pick a price tier, add it to your cart, and unlock access when your post is confirmed.</p>
-          {shelf.length > 0 ? (
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {shelf.map((product) => (
-                <div key={product.id} id={product.slug} className="scroll-mt-8">
-                  <ProductPageCard product={product} remaining={stats[product.id]?.remaining ?? product.stock} variant="storefront" href={`/store/${account.slug}/${product.slug}`} />
-                </div>
-              ))}
+          <p className="mt-1 text-[13px] text-neutral-500">Pay with a post. Pick a product, add it to your cart, and unlock access when your post is confirmed.</p>
+          {listings.length > 0 ? (
+            <div className="mt-6">
+              <ListingGrid listings={listings} />
             </div>
           ) : (
             <EmptyState

@@ -5,6 +5,8 @@ import PlatformIcon from "@/components/atoms/PlatformIcon/PlatformIcon";
 
 export interface CartLineItemData {
   id: string;
+  /** What the logo is filed under, when it isn't the listing itself. */
+  brandSlug?: string;
   product: string;
   brand: string;
   tier: string;
@@ -20,7 +22,7 @@ interface CartLineItemProps {
 export default function CartLineItem({ item, onRemove }: CartLineItemProps) {
   return (
     <div className="flex items-center gap-3.5 p-4 sm:gap-5 sm:p-5 sm:px-6">
-      <BrandLogo slug={item.id} name={item.brand} size={56} className="shrink-0" />
+      <BrandLogo slug={item.brandSlug ?? item.id} name={item.brand} size={56} className="shrink-0" />
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-[15px] font-semibold leading-tight tracking-[-0.01em] text-neutral-950">{item.product}</h2>
         <p className="mt-0.5 truncate text-[13px] text-neutral-500">{item.brand}</p>

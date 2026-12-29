@@ -18,7 +18,7 @@ export default function DealRoute({ shopId, view = "deal" }: { shopId: string; v
       </CreatorShell>
     );
   }
-  if (!shop || (view === "access" && !shop.accessCode)) {
+  if (!shop || (view === "access" && !(shop.accessCode || shop.redemptionUrl || shop.accessInstructions))) {
     return (
       <CreatorShell>
         <div className="mx-auto max-w-xl px-5 py-12 sm:px-8">

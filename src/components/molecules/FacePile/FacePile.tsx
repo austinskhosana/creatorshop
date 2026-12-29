@@ -39,8 +39,8 @@ export default function FacePile({ people, max = 4, size = 32, ringClassName = "
 
   return (
     <div role="img" aria-label={label} className={cn("flex items-center", className)} style={{ paddingLeft: size * OVERLAP }}>
-      {shown.map((person) => (
-        <span key={person.name} className={face} style={{ ...style, marginLeft: -size * OVERLAP }}>
+      {shown.map((person, index) => (
+        <span key={`${person.name}-${index}`} className={face} style={{ ...style, marginLeft: -size * OVERLAP }}>
           {person.avatar ? (
             <Image src={person.avatar} alt="" width={size} height={size} className="size-full bg-neutral-100 object-cover" />
           ) : (

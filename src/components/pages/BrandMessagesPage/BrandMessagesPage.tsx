@@ -4,7 +4,7 @@ import { MessagesPage } from "@/components/pages/MessagesPage";
 import { BrandShell } from "@/components/templates/BrandShell";
 import { threadsFor, withDealUpdates, withInvites } from "@/lib/mock-brand-messages";
 import { useBrandState } from "@/lib/store/brand-store";
-import { getShopper } from "@/lib/mock-brand";
+import { useShopperLookup } from "@/lib/store/shoppers";
 import type { InboxThread } from "@/lib/mock-messages";
 
 const BRAND_EMPTY = {
@@ -19,7 +19,8 @@ const BRAND_EMPTY = {
  */
 export default function BrandMessagesPage({ threadId }: { threadId?: string }) {
   const state = useBrandState();
-  const brandThreads = withDealUpdates(withInvites(threadsFor(state.account), state), state.shops);
+  const getShopper = useShopperLookup();
+  const brandThreads = withDealUpdates(withInvites(threadsFor(state.account), state), state.shops, getShopper);
   const shopper = threadId ? getShopper(threadId) : undefined;
   const threads: InboxThread[] =
     shopper && !brandThreads.some((thread) => thread.id === shopper.id)

@@ -239,7 +239,7 @@ function SignInFlow() {
       setAttempted(true);
       return;
     }
-    brandStore.signInDemo();
+    brandStore.signIn(email);
     router.push("/brand");
   }
 

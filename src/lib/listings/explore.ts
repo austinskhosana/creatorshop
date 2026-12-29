@@ -37,7 +37,7 @@ function matchesFilters(listing: Listing, filters: ExploreFilters) {
     (!query || listing.title.toLocaleLowerCase().includes(query) || listing.brandName.toLocaleLowerCase().includes(query)) &&
     (filters.category === "all" || listing.category === filters.category) &&
     (filters.platform === "all" || listing.platform === filters.platform) &&
-    (filters.accessLength === "all" || listing.months === Number(filters.accessLength)) &&
+    (filters.accessLength === "all" || (listing.offers ?? [listing]).some((offer) => offer.months === Number(filters.accessLength))) &&
     priceTierMatches(filters.priceTier, listing.retailValue) &&
     (!filters.inStockOnly || listing.slotsRemaining > 0)
   );

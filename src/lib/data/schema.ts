@@ -24,6 +24,8 @@ export interface ListingOffer {
   label: string;
   /** Months of access the deliverable buys. */
   months: number;
+  /** The retail price of that access, in USD. */
+  retailValue: number;
 }
 
 /**
@@ -66,10 +68,14 @@ export interface Shop {
   listingSlug: string;
   /** The offer chosen at checkout. Absent on shops seeded before offers had ids. */
   offerId?: string;
+  /** The brand's storefront, for its logo. Absent on sample listings, whose logo is filed under the listing. */
+  brandSlug?: string;
   state: ShopState;
   product: string;
   brand: string;
   description: string;
+  /** What the brand asked the post to show. Absent on shops made before briefs were copied over. */
+  brief?: string;
   /** The deliverable the creator pays with, e.g. "TikTok" or "Instagram carousel". */
   tier: string;
   value: number;
@@ -79,6 +85,8 @@ export interface Shop {
   accessEnd?: string;
   accessCode?: string;
   redemptionUrl?: string;
+  /** How to use the access, in the brand's words. The whole of it when there's no code or link. */
+  accessInstructions?: string;
   /**
    * Access for making the post, released on approval when the product has no free plan that
    * covers it. Display-ready, copied from the listing like the rest of the deal terms. Unset means
@@ -113,7 +121,7 @@ export interface ShopDraft {
   brandTag: string;
   link: string;
   mediaCount: number;
-  /** Where the files are. Unset for uploads until there's storage for them. */
+  /** Where the files are. Uploads are `stored:{id}` (see `draft-files`). Unset on drafts sent before files were kept. */
   media?: { id: string; url: string; kind: "image" | "video" }[];
   sentAt: ISODateString;
 }

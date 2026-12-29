@@ -1,16 +1,8 @@
-import { notFound } from "next/navigation";
-import { ListingDetailPage } from "@/components/pages/ListingDetailPage";
-import { MOCK_LISTINGS } from "@/lib/mock-listings";
+import { ListingRoute } from "@/components/pages/ListingDetailPage";
 
-interface SoftwareListingPageProps {
-  params: Promise<{ slug: string }>;
-}
+export const metadata = { title: "Product — Creatorshop" };
 
-export default async function SoftwareListingPage({ params }: SoftwareListingPageProps) {
+export default async function SoftwareListingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const listing = MOCK_LISTINGS.find((item) => item.slug === slug);
-
-  if (!listing) notFound();
-
-  return <ListingDetailPage listing={listing} />;
+  return <ListingRoute slug={decodeURIComponent(slug)} />;
 }
